@@ -207,9 +207,7 @@ export default function EventsPage() {
                 <div className="flex items-center justify-between border-t pt-8">
                   <div className="flex items-center gap-2">
                     <Flame className="text-primary size-5" />
-                    <h2 className="text-xl font-semibold tracking-tight">
-                      Live Events
-                    </h2>
+                    <h2 className="text-xl font-semibold tracking-tight">Live Events</h2>
                   </div>
                   <span className="text-muted-foreground text-xs">
                     {filteredEvents.filter((e) => !e.isFixture).length} events

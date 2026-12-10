@@ -42,8 +42,7 @@ export const GET = handle(async (_req: NextRequest) => {
       name: u.name,
       username,
       email: u.email,
-      image:
-        u.image || `https://api.dicebear.com/7.x/identicon/svg?seed=${username}`,
+      image: u.image || `https://api.dicebear.com/7.x/identicon/svg?seed=${username}`,
       githubUrl: u.githubUrl ?? null,
       points: u.points ?? 0,
       prizeUsd: u.prizeUsd ?? 0,

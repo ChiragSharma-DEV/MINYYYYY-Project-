@@ -276,9 +276,7 @@ function LeaderboardContent() {
                 <Trophy className="size-3.5" /> Global Platform Rankings
               </span>
               <span className="text-muted-foreground text-xs">·</span>
-              <span className="text-muted-foreground text-xs font-medium">
-                All-Time
-              </span>
+              <span className="text-muted-foreground text-xs font-medium">All-Time</span>
             </div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
               Centralized Leaderboard

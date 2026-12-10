@@ -17,10 +17,9 @@
  * content never reaches the page as raw HTML.
  */
 
-import { relations, sql } from "drizzle-orm";
+import { relations } from "drizzle-orm";
 import {
   boolean,
-  check,
   index,
   integer,
   jsonb,
@@ -185,10 +184,6 @@ export const event = pgTable("event", {
   updatedAt: timestamp("updated_at")
     .$defaultFn(() => new Date())
     .notNull(),
-  (t) => [
-    check("event_max_team_size_positive", sql`${t.maxTeamSize} >= 1`),
-    check("event_vote_budget_non_negative", sql`${t.voteBudget} >= 0`),
-  ],
 });
 
 export const track = pgTable("track", {
@@ -229,7 +224,6 @@ export const rubricCriterion = pgTable("rubric_criterion", {
   description: text("description"),
   weight: real("weight").default(1).notNull(),
   position: integer("position").default(0).notNull(),
-  (t) => [check("rubric_weight_non_negative", sql`${t.weight} >= 0`)],
 });
 
 /** A participant's registration for an event. Creating or joining a team registers you. */
@@ -423,7 +417,6 @@ export const pairwiseVote = pgTable("pairwise_vote", {
     .notNull()
     .references(() => project.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
-  (t) => [check("pairwise_winner_not_loser", sql`${t.winnerId} <> ${t.loserId}`)],
 });
 
 /* ------------------------------------------------------------------ */
@@ -454,11 +447,7 @@ export const vote = pgTable(
       .$defaultFn(() => new Date())
       .notNull(),
   },
-  (t) => [
-    unique().on(t.projectId, t.voterKey),
-    index("vote_event_idx").on(t.eventId),
-    check("vote_votes_positive", sql`${t.votes} > 0`),
-  ],
+  (t) => [unique().on(t.projectId, t.voterKey), index("vote_event_idx").on(t.eventId)]
 );
 
 /** Email-gated voting: a one-time code proves control of an address. */
