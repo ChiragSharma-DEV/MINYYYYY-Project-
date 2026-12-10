@@ -1,4 +1,4 @@
-﻿import type { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 import { db, user as userTable } from "@/lib/db";
 import { handle } from "@/lib/server/http";

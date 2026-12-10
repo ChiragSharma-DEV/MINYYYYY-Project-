@@ -1,4 +1,4 @@
-﻿import { Avatar, AvatarFallback, AvatarImage } from "@Hackove/ui/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@Hackove/ui/components/ui/avatar";
 import { cn } from "@Hackove/ui/lib/utils";
 
 import { hueOf, initials } from "@/lib/format";

@@ -1,4 +1,4 @@
-﻿import { headers } from "next/headers";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { SidebarInset, SidebarProvider } from "@Hackove/ui/components/ui/sidebar";

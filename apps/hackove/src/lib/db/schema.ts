@@ -1,1 +1,1 @@
-﻿export * from "@Hackove/database/schema";
+export * from "@Hackove/database/schema";

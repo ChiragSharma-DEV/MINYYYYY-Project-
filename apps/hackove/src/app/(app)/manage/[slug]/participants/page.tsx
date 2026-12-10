@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * /manage/<slug>/participants — who is taking part: every team with its

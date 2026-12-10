@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CalendarRange, Gavel, Rocket, Trophy, UsersRound, Vote } from "lucide-react";

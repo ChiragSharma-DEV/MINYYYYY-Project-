@@ -1,4 +1,4 @@
-﻿import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Event } from "@/lib/db";

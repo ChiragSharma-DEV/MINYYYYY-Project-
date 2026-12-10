@@ -1,4 +1,4 @@
-﻿import { HttpError } from "@/lib/server/http";
+import { HttpError } from "@/lib/server/http";
 
 /**
  * A tiny in-process rate limiter (T3 anti-abuse).

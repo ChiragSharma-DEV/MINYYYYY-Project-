@@ -1,4 +1,4 @@
-﻿import { Card, CardContent } from "@Hackove/ui/components/ui/card";
+import { Card, CardContent } from "@Hackove/ui/components/ui/card";
 import { cn } from "@Hackove/ui/lib/utils";
 
 /** Page scaffolding shared by the app screens: header row, stat tiles, sections. */

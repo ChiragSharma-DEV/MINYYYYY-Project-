@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * /manage — "My events": every event the viewer organizes (admins see every

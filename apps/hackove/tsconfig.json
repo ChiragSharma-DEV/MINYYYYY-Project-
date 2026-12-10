@@ -1,4 +1,4 @@
-﻿{
+{
   "extends": "@Hackove/config/tsconfig.nextjs.json",
   "compilerOptions": {
     "paths": {

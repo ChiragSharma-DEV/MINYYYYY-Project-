@@ -25,9 +25,9 @@ echo "[entrypoint] applying pending database migrations ..."
 bun run /repo/packages/database/src/migrate.ts
 
 echo "[entrypoint] seeding from fixtures.json ..."
-bun /repo/apps/juryza/.next/seed-bundle.js
+bun /repo/apps/hackove/.next/seed-bundle.js
 
-APP_DIR=/repo/apps/juryza
+APP_DIR=/repo/apps/hackove
 echo "[entrypoint] starting portal on :8080 ..."
 # Run the standalone server produced by `next build` (output: "standalone").
 exec bun "$APP_DIR/server.js"

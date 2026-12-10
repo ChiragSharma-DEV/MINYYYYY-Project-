@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * /manage/new — the create-event wizard: basics → schedule → tracks → rules →

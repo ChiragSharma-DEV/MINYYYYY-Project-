@@ -1,4 +1,4 @@
-﻿/*!
+/*!
  * Hackove gallery embed.
  *
  *   <div data-Hackove-event="my-hackathon" data-theme="dark" data-limit="8"></div>

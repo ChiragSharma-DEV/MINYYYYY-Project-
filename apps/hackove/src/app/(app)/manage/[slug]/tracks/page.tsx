@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * /manage/<slug>/tracks — tracks & prizes. Two list editors, each saved as a

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * /manage/<slug>/settings — details & dates. Each section saves on its own

@@ -1,4 +1,4 @@
-﻿import type { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 import { audit } from "@/lib/server/audit";
 import { bundleSchema, importBundle } from "@/lib/server/bundle";

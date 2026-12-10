@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * /manage/<slug> — the event's live overview: headline KPIs, a "next steps"

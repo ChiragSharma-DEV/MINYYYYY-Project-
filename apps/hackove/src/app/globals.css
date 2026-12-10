@@ -1,4 +1,4 @@
-﻿@import "@Hackove/ui/globals.css";
+@import "@Hackove/ui/globals.css";
 
 /* Scan this app's own source for Tailwind class names. The shared stylesheet
    already scans the @Hackove/ui package's source. */

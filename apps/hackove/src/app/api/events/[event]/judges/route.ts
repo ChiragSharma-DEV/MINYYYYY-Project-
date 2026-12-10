@@ -1,4 +1,4 @@
-﻿import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { assignment, db, eventJudge, judgeInvite, score, user as userTable } from "@/lib/db";

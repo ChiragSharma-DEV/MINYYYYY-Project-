@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Seed the portal. Runs at container boot after the schema is pushed.
  *
  * Idempotent: if any user exists the seed does nothing (so restarting never

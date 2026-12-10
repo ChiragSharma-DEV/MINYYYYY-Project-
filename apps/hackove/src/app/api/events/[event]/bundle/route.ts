@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 import { audit } from "@/lib/server/audit";
 import { exportBundle } from "@/lib/server/bundle";

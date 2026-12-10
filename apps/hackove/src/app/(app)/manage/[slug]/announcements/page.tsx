@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * /manage/<slug>/announcements — post updates to participants (pinned ones

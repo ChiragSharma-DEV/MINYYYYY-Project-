@@ -1,4 +1,4 @@
-﻿import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { BookOpen, Compass, FileJson, Milestone, ShieldCheck, Sparkles, Users } from "lucide-react";
 
 /**

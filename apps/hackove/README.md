@@ -1,4 +1,4 @@
-﻿# app
+# app
 
 The Next.js 16 application for the Hackove monorepo — App Router, React Compiler, Turbopack, and Tailwind v4 wired to the shared [`@Hackove/ui`](../../packages/ui) design system.
 
