@@ -7,7 +7,8 @@
  * dev-server hot reloads.
  *
  * `DATABASE_URL` is provided by docker-compose (points at the `db` service) and
- * by `.env` for local runs.
+ * by `.env` for local runs. On platforms like Vercel, it must be set in the
+ * project's environment variables.
  */
 
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -17,28 +18,66 @@ import * as schema from "./schema";
 
 const globalForDb = globalThis as typeof globalThis & {
   __HackovePool?: Pool;
+  __HackoveDb?: ReturnType<typeof drizzle>;
 };
 
-const connectionString = process.env.DATABASE_URL;
+let connectionStringError: Error | null = null;
 
-if (!connectionString) {
-  throw new Error(
-    "DATABASE_URL is required. Set it in .env or docker-compose environment (e.g. your Supabase connection string)."
-  );
+function getConnectionString(): string {
+  const cs = process.env.DATABASE_URL;
+  if (!cs) {
+    if (!connectionStringError) {
+      connectionStringError = new Error(
+        "DATABASE_URL is required. Set it in .env or docker-compose environment (e.g. your Supabase connection string)."
+      );
+    }
+    throw connectionStringError;
+  }
+  return cs;
 }
 
-export const pool =
-  globalForDb.__HackovePool ??
-  new Pool({
-    connectionString,
+function createPool() {
+  return new Pool({
+    connectionString: getConnectionString(),
     max: 10,
   });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.__HackovePool = pool;
 }
 
-export const db = drizzle(pool, { schema });
+function getPool(): Pool {
+  if (!globalForDb.__HackovePool) {
+    globalForDb.__HackovePool = createPool();
+  }
+  return globalForDb.__HackovePool;
+}
+
+function getDb() {
+  if (!globalForDb.__HackoveDb) {
+    globalForDb.__HackoveDb = drizzle(getPool(), { schema });
+  }
+  return globalForDb.__HackoveDb;
+}
+
+export const pool = new Proxy({} as Pool, {
+  get(_target, prop) {
+    return (getPool() as any)[prop];
+  },
+});
+
+export const db = new Proxy({} as ReturnType<typeof drizzle>, {
+  get(_target, prop) {
+    return (getDb() as any)[prop];
+  },
+});
+
+if (process.env.NODE_ENV !== "production") {
+  // In dev, eagerly initialize so errors surface immediately.
+  try {
+    getPool();
+    getDb();
+  } catch {
+    /* ignore — will throw on first real use */
+  }
+}
 
 export * from "./schema";
 export { schema };

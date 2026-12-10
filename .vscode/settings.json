@@ -40,5 +40,6 @@
   },
   "typescript.tsdk": "node_modules\\typescript\\lib",
   "cSpell.words": ["bunx", "lucide", "notils", "OKLCH", "rnstack", "shadcn", "sonner", "turborepo"],
-  "js/ts.tsdk.path": "node_modules\\typescript\\lib"
+  "js/ts.tsdk.path": "node_modules\\typescript\\lib",
+  "python.terminal.useEnvFile": true
 }
