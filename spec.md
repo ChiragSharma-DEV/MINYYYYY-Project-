@@ -1,4 +1,4 @@
-# DOGFOOD 2026 spec
+# Hackove 2026 spec
 
 You are building a submission and judging platform for hackathons. The website tells you what the tiers are, how scoring is weighted, what the prizes are and what the rules are. Read it first if you have not.
 
@@ -36,10 +36,10 @@ seeded. test logins:
   participant  Cookie: session=prt_2e88
 ```
 
-Priya copies those into a file called `.dogfood.toml` at the root of their repo, along with the handful of routes the checker needs to know about. Six minutes of work. Then:
+Priya copies those into a file called `.Hackove.toml` at the root of their repo, along with the handful of routes the checker needs to know about. Six minutes of work. Then:
 
 ```
-python3 run.py .dogfood.toml
+python3 run.py .Hackove.toml
 ```
 
 And the output:
@@ -82,7 +82,7 @@ T1 is the floor. A clean T2 beats a broken T4, because correctness is worth more
 
 ---
 
-## File 1: `.dogfood.toml`
+## File 1: `.Hackove.toml`
 
 **What it is.** Six to fifteen lines at the root of your repo that tell the checker where things are in your portal.
 
@@ -175,14 +175,14 @@ You do not have to store it in this shape. Load it, transform it, put it in what
 
 ## File 3: the acceptance suite
 
-**What it is.** One Python file, `run.py`, that you point at your `.dogfood.toml`.
+**What it is.** One Python file, `run.py`, that you point at your `.Hackove.toml`.
 
 **Why it exists.** Tier completion is the largest single piece of your score. Rather than a judge reading your README and taking your word for it, a program makes some requests to your running portal and reports what happened. It is the same program for every team, so nobody is judged more strictly than anybody else.
 
 **How to run it:**
 
 ```
-python3 run.py .dogfood.toml
+python3 run.py .Hackove.toml
 ```
 
 Any Python 3, including the one already on your Mac or in your container. Standard library only, nothing to install. It makes plain HTTP requests to your `base_url` and prints a line per check.
@@ -266,13 +266,13 @@ That is it. The checker does not look at your HTML, your framework, your databas
 **How to make it.** Redirect the output. There is nothing to write by hand and no format to follow.
 
 ```
-python3 run.py .dogfood.toml > acceptance-report.txt
+python3 run.py .Hackove.toml > acceptance-report.txt
 ```
 
 A report looks like this:
 
 ```
-DOGFOOD 2026 acceptance report
+Hackove 2026 acceptance report
 portal: http://localhost:8080
 claimed: T1 T2
 fixtures: fixtures.json
@@ -319,7 +319,7 @@ Pick what you know. A boring stack you are fluent in will get further in 72 hour
 1. `docker compose up` brings up a working, seeded portal with the network off. No cloud accounts, no hosted database, no external API.
 2. An OSI approved license in the repo.
 3. Code written during the event window. Frameworks, libraries, boilerplate generators and AI tools are all fine, that is not what this means.
-4. `.dogfood.toml` at the repo root, with honest tier claims.
+4. `.Hackove.toml` at the repo root, with honest tier claims.
 5. `acceptance-report.txt` committed, whatever it says.
 
 Plus the documents the website lists: README, ARCHITECTURE, DATA-MODEL, JUDGING, and the demo video.

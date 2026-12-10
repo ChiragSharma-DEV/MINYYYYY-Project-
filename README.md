@@ -7,7 +7,7 @@ judge panels, weighted scoring, normalization, pairwise ranking, community
 voting, leaderboards, certificates — from one `docker compose up`, offline, on
 one machine. Every rule is enforced by the API, and every number is explained.
 
-Built for [DOGFOOD 2026](https://dogfoodhack.com). MIT licensed.
+Built for [Hackove 2026](https://Hackovehack.com). MIT licensed.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Tests: 75 unit + 13 live](https://img.shields.io/badge/Tests-88%20passing-success)](./acceptance-report.txt)
@@ -20,7 +20,7 @@ Built for [DOGFOOD 2026](https://dogfoodhack.com). MIT licensed.
 ![Hackove Complete Roles & Judging Walkthrough](./Hackove_complete_roles_demo.webp)
 *A complete walkthrough demonstrating all roles: Organizer panel & rubric calibration, Judge blind isolated scoring, Pairwise Duel Arena with Bradley–Terry ranking, and Participant Notion-style editor.*
 
-> DOGFOOD also requires a five-minute lifecycle demo video. The walkthrough
+> Hackove also requires a five-minute lifecycle demo video. The walkthrough
 > image above is from the previous owner's recording; the demo video is pending
 > re-recording under new ownership (see "Record your demo" below).
 
@@ -38,19 +38,19 @@ Then open **http://localhost:8080** and sign in with one of the demo buttons on
 the login page. The boot:
 
 1. starts PostgreSQL 18 and the portal,
-2. applies pending database migrations and seeds — the DOGFOOD fixture event
+2. applies pending database migrations and seeds — the Hackove fixture event
   (41 projects, 30 judges, 126 scores, submissions closed, community voting
   open) **and** a live sandbox event with submissions open,
-3. writes `.dogfood.toml` with fresh API tokens,
+3. writes `.Hackove.toml` with fresh API tokens,
 4. serves the portal on port 8080.
 
 No cloud account, hosted database or external API. Reseed from scratch with
 `SEED_RESET=1 docker compose up`; wipe with `docker compose down -v`. Every boot
-re-mints the checker tokens in `.dogfood.toml`, so the file is always valid.
+re-mints the checker tokens in `.Hackove.toml`, so the file is always valid.
 
-### Dataset: DOGFOOD fixtures
+### Dataset: Hackove fixtures
 
-The seed loads `fixtures.json` — the DOGFOOD dataset (always seeded). It is
+The seed loads `fixtures.json` — the Hackove dataset (always seeded). It is
 engineered with awkward cases (a flat judge, a duplicate submission, unfinished
 review batches) to *prove* the judging maths. It is the source of truth for
 acceptance: `run.py` targets its `sample-hack-2026` event and the normalization
@@ -82,17 +82,17 @@ With the containerized stack running (`docker compose up -d`), run the acceptanc
 
 ```sh
 # Linux / macOS
-python3 run.py .dogfood.toml
+python3 run.py .Hackove.toml
 
 # Windows (if python3 is not aliased)
-python run.py .dogfood.toml
+python run.py .Hackove.toml
 # or
-py run.py .dogfood.toml
+py run.py .Hackove.toml
 ```
 
 The committed [`acceptance-report.txt`](./acceptance-report.txt) is generated
 against the containerized build on port 8080. Hackove claims T1–T4 in
-`.dogfood.toml`; the official suite verifies T1 and T2 only, so its report marks
+`.Hackove.toml`; the official suite verifies T1 and T2 only, so its report marks
 T3/T4 as claimed but not verified. Those tiers' features are implemented, but
 the official checker does not exercise them.
 

@@ -5,13 +5,13 @@
  * wipes real data); `SEED_RESET=1` truncates everything first.
  *
  *  1. Well-known accounts: admin, organizer, judge_a, judge_b, participant.
- *  2. The DOGFOOD fixture event, imported through the same importer the
+ *  2. The Hackove fixture event, imported through the same importer the
  *     `POST /api/events/import` endpoint uses — with the fixture's *past*
  *     submission deadline, so the portal is honestly closed to submissions.
  *     Community voting is open, so the T3 flow is live on first boot.
  *  3. A sandbox event with submissions open, so an evaluator can walk the whole
  *     lifecycle (team → project → judging → results) without editing dates.
- *  4. API tokens for the four checker roles, written to `.dogfood.toml`.
+ *  4. API tokens for the four checker roles, written to `.Hackove.toml`.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -201,9 +201,9 @@ async function main() {
     event: {
       ...fx.event,
       slug: "sample-hack-2026",
-      tagline: "The shared DOGFOOD 2026 dataset: forty projects, thirty judges, eight tracks.",
+      tagline: "The shared Hackove 2026 dataset: forty projects, thirty judges, eight tracks.",
       description:
-        "Seeded from the DOGFOOD 2026 fixtures. Submissions closed on the fixture's deadline; judging data includes the awkward cases on purpose — a judge who gave every project the same score, unfinished review batches and a duplicate submission.",
+        "Seeded from the Hackove 2026 fixtures. Submissions closed on the fixture's deadline; judging data includes the awkward cases on purpose — a judge who gave every project the same score, unfinished review batches and a duplicate submission.",
       submissions_open: new Date(
         new Date(fx.event.submissions_close).getTime() - 3 * DAY
       ).toISOString(),
@@ -483,7 +483,7 @@ async function main() {
 
 /**
  * Mint fresh API tokens for the four checker accounts and write
- * `.dogfood.toml`. Runs on every boot — also when existing data is kept — so
+ * `.Hackove.toml`. Runs on every boot — also when existing data is kept — so
  * the file always holds working credentials. Old checker tokens are revoked.
  */
 async function writeCheckerConfig() {
@@ -530,8 +530,8 @@ peer_scores  = "/api/judge/scores?judge=judge_a"
 csv_export   = "/api/events/sample-hack-2026/export?dataset=results"
 `;
   for (const path of [
-    process.env.DOGFOOD_TOML_PATH,
-    join(process.cwd(), "..", "..", ".dogfood.toml"),
+    process.env.Hackove_TOML_PATH,
+    join(process.cwd(), "..", "..", ".Hackove.toml"),
   ].filter(Boolean) as string[]) {
     try {
       writeFileSync(path, toml, "utf-8");

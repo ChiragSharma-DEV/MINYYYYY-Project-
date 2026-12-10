@@ -431,7 +431,7 @@ op("post", "/api/events/import", {
   tag: "Events",
   summary: "Import an event bundle",
   description:
-    "Requires the `organizer` role. Creates a NEW draft event owned by the caller from a Hackove bundle (`GET /api/events/{event}/bundle`) or any file in the DOGFOOD fixtures shape. Ids are kept when free and remapped when they collide; people are matched by email and unknown emails get a fresh account.",
+    "Requires the `organizer` role. Creates a NEW draft event owned by the caller from a Hackove bundle (`GET /api/events/{event}/bundle`) or any file in the Hackove fixtures shape. Ids are kept when free and remapped when they collide; people are matched by email and unknown emails get a fresh account.",
   body: bundleSchema,
   status: 201,
   returns:

@@ -7,7 +7,7 @@ import { requireRole } from "@/lib/server/identity";
 
 /**
  * POST /api/events/import — create a new event from a bundle: a Hackove export
- * or any file in the DOGFOOD fixtures shape. The event is created as a draft
+ * or any file in the Hackove fixtures shape. The event is created as a draft
  * owned by the caller; ids collide-safely, people are matched by email. The
  * response reports what was created and anything skipped.
  */

@@ -25,7 +25,7 @@ import { auth } from "@/lib/server/auth";
 /**
  * The migration path in and out.
  *
- * A **bundle** is a superset of the DOGFOOD `fixtures.json` shape: the same
+ * A **bundle** is a superset of the Hackove `fixtures.json` shape: the same
  * `event / tracks / judges / teams / projects / scores` records, keyed the same
  * way (people by email, projects by id), plus optional `rubric`, `prizes`,
  * `pairwise` and rich project content. So:

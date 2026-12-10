@@ -126,7 +126,7 @@ so references line up with the source data.
 ### In
 - `POST /api/events/import` (or the console's *Import & export* page) creates a
   new draft event from a bundle. **The bundle format is a superset of the
-  DOGFOOD `fixtures.json` shape**, so a Hackove export, the fixtures file, and
+  Hackove `fixtures.json` shape**, so a Hackove export, the fixtures file, and
   any hand-written converter from another platform all import the same way.
   Ids are kept when free and remapped on collision; people are matched by email
   and missing accounts are created (password set via reset). The response

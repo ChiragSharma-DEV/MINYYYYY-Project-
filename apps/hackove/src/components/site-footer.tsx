@@ -139,7 +139,7 @@ export function SiteFooter() {
       </div>
       <div className="text-muted-foreground mx-auto flex w-full max-w-7xl flex-col gap-2 border-t px-4 py-6 text-xs sm:flex-row sm:justify-between sm:px-6">
         <span>© {new Date().getFullYear()} Hackove contributors · MIT License</span>
-        <span>Built for DOGFOOD 2026 · Runs fully offline</span>
+        <span>Built for Hackove 2026 · Runs fully offline</span>
       </div>
     </footer>
   );

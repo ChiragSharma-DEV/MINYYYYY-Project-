@@ -20,7 +20,7 @@ setDefaultTimeout(60_000);
 type Session = { authorization: string };
 
 /**
- * Credentials come from the seeded API tokens in `.dogfood.toml` — the same
+ * Credentials come from the seeded API tokens in `.Hackove.toml` — the same
  * ones the acceptance checker uses — so the suite never trips the sign-in rate
  * limiter. Point Hackove_TEST_TOML elsewhere if the file lives somewhere else.
  */
@@ -34,7 +34,7 @@ const ROLES = {
 function readTokens(): Record<keyof typeof ROLES, Session> {
   const path =
     process.env.Hackove_TEST_TOML ??
-    join(import.meta.dir, "..", "..", "..", "..", "..", ".dogfood.toml");
+    join(import.meta.dir, "..", "..", "..", "..", "..", ".Hackove.toml");
   const toml = readFileSync(path, "utf-8");
   const out = {} as Record<keyof typeof ROLES, Session>;
   for (const [role, key] of Object.entries(ROLES)) {

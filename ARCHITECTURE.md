@@ -5,8 +5,8 @@
 Hackove is one Next.js 16 application (App Router, React 19, React Compiler)
 backed by PostgreSQL 18 through the `@Hackove/database` workspace, with Better
 Auth for identity. It ships as two containers — the app and the database — and
-`docker compose up` applies tracked migrations, seeds the DOGFOOD fixtures plus
-a live sandbox event, writes `.dogfood.toml`, and serves on `:8080`, with no
+`docker compose up` applies tracked migrations, seeds the Hackove fixtures plus
+a live sandbox event, writes `.Hackove.toml`, and serves on `:8080`, with no
 network access required at runtime. The REST API and the UI live in the same
 app, **the UI is built entirely on the public REST API**, and every
 authorization decision is made in the API layer.

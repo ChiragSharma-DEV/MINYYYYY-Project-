@@ -46,7 +46,7 @@ import { formatNumber } from "@/lib/format";
 /**
  * Import & export: per-dataset CSV/JSON downloads at every stage of the event,
  * the full portable bundle (fixtures-compatible), and importing a bundle or a
- * DOGFOOD fixtures.json into a brand-new draft event. Every download is audited.
+ * Hackove fixtures.json into a brand-new draft event. Every download is audited.
  */
 
 const DATASETS: {
@@ -194,7 +194,7 @@ export default function DataPage() {
             </CardTitle>
             <CardDescription>
               One JSON file with the event, tracks, rubric, prizes, judges, teams, projects, scores
-              and pairwise comparisons. It uses the same shape as the DOGFOOD{" "}
+              and pairwise comparisons. It uses the same shape as the Hackove{" "}
               <code className="font-mono">fixtures.json</code>, so it round-trips: export here,
               import on another Hackove instance.
             </CardDescription>
@@ -215,7 +215,7 @@ export default function DataPage() {
               <Upload className="size-4" /> Import an event
             </CardTitle>
             <CardDescription>
-              Accepts a Hackove bundle or a DOGFOOD <code className="font-mono">fixtures.json</code>
+              Accepts a Hackove bundle or a Hackove <code className="font-mono">fixtures.json</code>
               . It creates a <span className="text-foreground">new draft event</span> you own — this
               event is not changed. People are matched by email; clashing ids are re-minted.
             </CardDescription>

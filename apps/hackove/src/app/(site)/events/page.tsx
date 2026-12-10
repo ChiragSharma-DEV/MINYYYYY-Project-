@@ -192,7 +192,7 @@ export default function EventsPage() {
                     </Badge>
                   </div>
                   <p className="text-muted-foreground text-xs sm:text-sm">
-                    Verified test datasets for evaluators. Includes the DOGFOOD fixture & live
+                    Verified test datasets for evaluators. Includes the Hackove fixture & live
                     sandbox.
                   </p>
                 </div>
@@ -273,7 +273,7 @@ export default function EventsPage() {
 
 /** Featured Pinned Fixture Card for Evaluators */
 function PinnedEventCard({ e }: { e: EventRow }) {
-  const isDogfoodFixture = e.slug === "sample-hack-2026";
+  const isHackoveFixture = e.slug === "sample-hack-2026";
   return (
     <Link
       href={`/e/${e.slug}`}
@@ -284,7 +284,7 @@ function PinnedEventCard({ e }: { e: EventRow }) {
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="bg-amber-500 text-slate-950 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-sm">
               <Pin className="size-3" />
-              {isDogfoodFixture ? "DOGFOOD 2026 Fixture" : "Live Sandbox"}
+              {isHackoveFixture ? "Hackove 2026 Fixture" : "Live Sandbox"}
             </span>
             <PhaseBadge event={e} className="bg-black/40 text-white backdrop-blur" />
           </div>
