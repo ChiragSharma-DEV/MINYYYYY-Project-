@@ -1,66 +1,40 @@
 # Hackove — one command to a seeded, working portal.
 #
-#   docker compose up
+#   DATABASE_URL=<your-supabase-url> docker compose up
 #
-# Brings up Postgres and the portal, applies pending migrations, seeds the
-# Hackove fixtures plus a live sandbox event, writes .Hackove.toml back to this
-# directory, and serves the portal at http://localhost:8080. Runs offline at
-# runtime — no cloud account, hosted database, or external API is required.
+# Brings up the portal, applies pending migrations, seeds the
+# Hackove fixtures plus a live sandbox event, writes .hackove.toml back to this
+# directory, and serves the portal at http://localhost:8080.
 #
-# Reseed from scratch:   SEED_RESET=1 docker compose up
-# Wipe everything:       docker compose down -v
+# Reseed from scratch:   DATABASE_URL=<url> SEED_RESET=1 docker compose up
+#
+# Database: This compose file no longer runs a local Postgres container.
+# Provide a Supabase DATABASE_URL via .env or docker-compose environment.
 
 services:
-  db:
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_USER: Hackove
-      POSTGRES_PASSWORD: Hackove
-      POSTGRES_DB: Hackove
-    # Keep local development access on this machine only.
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      # PostgreSQL 18 places data in a subdirectory of /var/lib/postgresql, so
-      # the mount sits one level up (see docker-library/postgres#37).
-      - Hackove-db:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U Hackove -d Hackove"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
-
   portal:
     build:
       context: .
       dockerfile: apps/Hackove/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
-      DATABASE_URL: postgres://Hackove:Hackove@db:5432/Hackove
+      DATABASE_URL: ${DATABASE_URL}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: http://localhost:8080
       PORTAL_BASE_URL: http://localhost:8080
-      # Where the seed writes the generated .Hackove.toml (mounted below).
-      Hackove_TOML_PATH: /repo/.Hackove.toml
+      HACKOVE_TOML_PATH: /repo/.hackove.toml
       FIXTURES_PATH: /repo/fixtures.json
       NODE_ENV: production
-      # Set to 1 to wipe and reseed the database on start.
       SEED_RESET: ${SEED_RESET:-0}
     ports:
       - "8080:8080"
     volumes:
-      # Share fixtures in and the generated .Hackove.toml out with the host, so
-      # `python3 run.py .Hackove.toml` works from the repo root after boot.
+      # Share fixtures in and the generated .hackove.toml out with the host,
+      # so `python3 run.py .hackove.toml` works from the repo root after boot.
       - ./fixtures.json:/repo/fixtures.json:ro
-      - ./.Hackove.toml:/repo/.Hackove.toml
+      - ./.hackove.toml:/repo/.hackove.toml
     healthcheck:
       test: ["CMD", "bun", "-e", "fetch('http://localhost:8080/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
       timeout: 5s
       start_period: 60s
       retries: 5
-
-volumes:
-  Hackove-db:

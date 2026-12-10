@@ -19,8 +19,13 @@ const globalForDb = globalThis as typeof globalThis & {
   __HackovePool?: Pool;
 };
 
-const connectionString =
-  process.env.DATABASE_URL ?? "postgres://Hackove:Hackove@localhost:5432/Hackove";
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error(
+    "DATABASE_URL is required. Set it in .env or docker-compose environment (e.g. your Supabase connection string)."
+  );
+}
 
 export const pool =
   globalForDb.__HackovePool ??

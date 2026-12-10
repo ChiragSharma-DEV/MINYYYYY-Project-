@@ -41,13 +41,13 @@ yarn-error.log*
 # the installer/junctions regenerate it locally.
 .claude/skills/
 
-# Environment files with real values.
+# Hackove checker config — generated on every boot, holds live API tokens.
+.hackove.toml
+
+# Environment files with real values (DATABASE_URL, secrets).
 .env
 .env.*
 !.env.example
-
-# DOGFOOD checker config — generated on every boot, holds live API tokens.
-.dogfood.toml
 
 # Local docker build diagnostics
 build.log

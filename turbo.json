@@ -16,7 +16,7 @@
     },
     "test": {
       "dependsOn": ["^test"],
-      "env": ["Hackove_TEST_URL"],
+      "env": ["HACKOVE_TEST_URL"],
       "cache": false
     },
     "dev": {

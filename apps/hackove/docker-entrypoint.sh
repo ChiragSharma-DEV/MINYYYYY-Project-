@@ -1,25 +1,28 @@
 #!/bin/sh
 # Container entrypoint: bring the portal up, seeded, in one shot.
 #
-#   1. wait for Postgres to accept connections
+#   1. wait for the database (DATABASE_URL) to accept connections
 #   2. push the Drizzle schema (creates tables)
-#   3. seed from fixtures.json (writes .dogfood.toml to the repo root)
+#   3. seed from fixtures.json (writes .hackove.toml to the repo root)
 #   4. start the standalone Next server on :8080
 #
-# Everything is offline — no network beyond the compose-internal db service.
+# DATABASE_URL points to your Supabase Postgres instance.
 set -e
 
-echo "[entrypoint] waiting for postgres at ${DATABASE_URL:-<unset>} ..."
+echo "[entrypoint] waiting for database at ${DATABASE_URL:-<unset>} ..."
+
+# Extract host and port from DATABASE_URL for pg_isready-style waiting.
+# We just poll with a pg Client until it connects.
 tries=0
 until bun -e "const{Client}=require('pg');const c=new Client(process.env.DATABASE_URL);c.connect().then(()=>{c.end();process.exit(0)}).catch(()=>process.exit(1))" 2>/dev/null; do
   tries=$((tries + 1))
   if [ "$tries" -ge 60 ]; then
-    echo "[entrypoint] postgres did not become ready in time" >&2
+    echo "[entrypoint] database did not become ready in time" >&2
     exit 1
   fi
   sleep 1
 done
-echo "[entrypoint] postgres is ready"
+echo "[entrypoint] database is ready"
 
 echo "[entrypoint] applying pending database migrations ..."
 bun run /repo/packages/database/src/migrate.ts
