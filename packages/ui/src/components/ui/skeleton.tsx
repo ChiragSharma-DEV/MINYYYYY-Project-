@@ -1,4 +1,4 @@
-import { cn } from "@juryza/ui/lib/utils";
+import { cn } from "@Hackove/ui/lib/utils";
 
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (

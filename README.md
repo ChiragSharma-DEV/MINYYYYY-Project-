@@ -1,4 +1,4 @@
-# Juryza
+# Hackove
 
 **The self-hosted hackathon platform with judging you can defend.**
 
@@ -17,7 +17,7 @@ Built for [DOGFOOD 2026](https://dogfoodhack.com). MIT licensed.
 
 ## 🎬 Walkthrough & Demo
 
-![Juryza Complete Roles & Judging Walkthrough](./juryza_complete_roles_demo.webp)
+![Hackove Complete Roles & Judging Walkthrough](./Hackove_complete_roles_demo.webp)
 *A complete walkthrough demonstrating all roles: Organizer panel & rubric calibration, Judge blind isolated scoring, Pairwise Duel Arena with Bradley–Terry ranking, and Participant Notion-style editor.*
 
 > DOGFOOD also requires a five-minute lifecycle demo video. The walkthrough
@@ -67,11 +67,11 @@ Use the plain `docker compose up` for the acceptance run.
 
 | Role | Email | Password | Try |
 | --- | --- | --- | --- |
-| Organizer | `organizer@juryza.test` | `organizer-password-123` | Organizer console for both events: results, judges, assignments, integrity |
-| Judge | `judge.a@juryza.test` | `judge-a-password-123` | Scoring console and pairwise mode |
-| Judge | `judge.b@juryza.test` | `judge-b-password-123` | Proves judges can't see each other's scores |
-| Participant | `participant@juryza.test` | `participant-password-123` | Team "Night Owls" and its draft project in the editor |
-| Admin | `admin@juryza.test` | `admin-password-123` | Users and roles |
+| Organizer | `organizer@Hackove.test` | `organizer-password-123` | Organizer console for both events: results, judges, assignments, integrity |
+| Judge | `judge.a@Hackove.test` | `judge-a-password-123` | Scoring console and pairwise mode |
+| Judge | `judge.b@Hackove.test` | `judge-b-password-123` | Proves judges can't see each other's scores |
+| Participant | `participant@Hackove.test` | `participant-password-123` | Team "Night Owls" and its draft project in the editor |
+| Admin | `admin@Hackove.test` | `admin-password-123` | Users and roles |
 
 Fixture judges sign in with `judge-password-123`, fixture team members with
 `member-password-123`.
@@ -91,7 +91,7 @@ py run.py .dogfood.toml
 ```
 
 The committed [`acceptance-report.txt`](./acceptance-report.txt) is generated
-against the containerized build on port 8080. Juryza claims T1–T4 in
+against the containerized build on port 8080. Hackove claims T1–T4 in
 `.dogfood.toml`; the official suite verifies T1 and T2 only, so its report marks
 T3/T4 as claimed but not verified. Those tiers' features are implemented, but
 the official checker does not exercise them.
@@ -109,7 +109,7 @@ the official checker does not exercise them.
 4. **Sample Hack 2026 → Results.** Raw vs normalized ranking with rank changes,
    each judge's calibration (the fixture's flat judge is flagged), the pairwise
    ranking. *Submissions* surfaces the duplicate "Dry Harbour" submission.
-   Publish (Juryza makes you close voting first), then open the public
+   Publish (Hackove makes you close voting first), then open the public
    leaderboard and *Compare* any project with its closest rivals.
 5. **API.** Settings → API tokens → create one, then try the curl on
    `/docs/api`. Everything you just clicked is an API call.
@@ -170,7 +170,7 @@ the official checker does not exercise them.
   fixtures file, so exports re-import and the fixtures import directly.
 
 ### Beyond the tiers
-- **Automatic project comparison**: pick one project and Juryza finds its
+- **Automatic project comparison**: pick one project and Hackove finds its
   closest rivals (content similarity + neighbours in the ranking) and compares
   them side by side — per-criterion means, normalized scores, votes, pairwise
   head-to-head, content overlap.
@@ -234,7 +234,7 @@ flowchart LR
 ## 📝 Write-up Challenge & Technical Deep-Dive
 
 An in-depth architectural breakdown written for the hackathon write-up challenge:
-- **Article**: *Building Juryza: Hackathon Judging You Can Defend*
+- **Article**: *Building Hackove: Hackathon Judging You Can Defend*
 - **Deep-Dive Topics**: The math of z-score normalization vs Bradley–Terry pairwise ranking, building an offline-first single-container evaluation engine, and enforcing hard cryptographic/API invariants without cloud lock-in.
 
 ---
@@ -253,7 +253,7 @@ An in-depth architectural breakdown written for the hackathon write-up challenge
 ```sh
 bun install
 docker compose up -d db
-cd apps/juryza
+cd apps/Hackove
 bun run db:migrate
 bun run seed
 bun run dev          # http://localhost:3000
@@ -263,7 +263,7 @@ Quality gates (from the repo root):
 - `bun run typecheck` — TypeScript type checking across all workspaces.
 - `bun run lint` — Biome code style and linter checks.
 - `bun run test` — Runs all 75 offline unit tests (scoring math, Bradley-Terry ranking, pairing algorithms, similarity detection, CSV sanitization, quadratic voting, and rich-text parsing).
-- `JURYZA_TEST_URL=http://localhost:8080 bun run --cwd apps/juryza test` — Runs the full 88-test suite, including the 13 live HTTP API integrity and role-isolation tests against the running instance.
+- `Hackove_TEST_URL=http://localhost:8080 bun run --cwd apps/Hackove test` — Runs the full 88-test suite, including the 13 live HTTP API integrity and role-isolation tests against the running instance.
 - `bun run build` — Production bundle build.
 
 ## Stack

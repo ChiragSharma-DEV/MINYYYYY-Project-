@@ -7,20 +7,20 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "lucide-react";
 
-import { Button } from "@juryza/ui/components/ui/button";
-import { Input } from "@juryza/ui/components/ui/input";
-import { Separator } from "@juryza/ui/components/ui/separator";
+import { Button } from "@Hackove/ui/components/ui/button";
+import { Input } from "@Hackove/ui/components/ui/input";
+import { Separator } from "@Hackove/ui/components/ui/separator";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@juryza/ui/components/ui/sheet";
-import { Skeleton } from "@juryza/ui/components/ui/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@juryza/ui/components/ui/tooltip";
-import { useIsMobile } from "@juryza/ui/hooks/use-mobile";
-import { cn } from "@juryza/ui/lib/utils";
+} from "@Hackove/ui/components/ui/sheet";
+import { Skeleton } from "@Hackove/ui/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@Hackove/ui/components/ui/tooltip";
+import { useIsMobile } from "@Hackove/ui/hooks/use-mobile";
+import { cn } from "@Hackove/ui/lib/utils";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

@@ -1,7 +1,7 @@
 {
   "$schema": "https://notils.com/schema.json",
   "shape": "monorepo",
-  "scope": "@juryza",
+  "scope": "@Hackove",
   "paths": {
     "packages": "packages",
     "lib": "src/lib",

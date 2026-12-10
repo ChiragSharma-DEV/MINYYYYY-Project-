@@ -16,21 +16,21 @@ import { Pool } from "pg";
 import * as schema from "./schema";
 
 const globalForDb = globalThis as typeof globalThis & {
-  __juryzaPool?: Pool;
+  __HackovePool?: Pool;
 };
 
 const connectionString =
-  process.env.DATABASE_URL ?? "postgres://juryza:juryza@localhost:5432/juryza";
+  process.env.DATABASE_URL ?? "postgres://Hackove:Hackove@localhost:5432/Hackove";
 
 export const pool =
-  globalForDb.__juryzaPool ??
+  globalForDb.__HackovePool ??
   new Pool({
     connectionString,
     max: 10,
   });
 
 if (process.env.NODE_ENV !== "production") {
-  globalForDb.__juryzaPool = pool;
+  globalForDb.__HackovePool = pool;
 }
 
 export const db = drizzle(pool, { schema });

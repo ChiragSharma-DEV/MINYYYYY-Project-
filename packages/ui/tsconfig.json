@@ -1,8 +1,8 @@
 {
-  "extends": "@juryza/config/tsconfig.react.json",
+  "extends": "@Hackove/config/tsconfig.react.json",
   "compilerOptions": {
     "paths": {
-      "@juryza/ui/*": ["./src/*"]
+      "@Hackove/ui/*": ["./src/*"]
     }
   },
   "include": ["src"],

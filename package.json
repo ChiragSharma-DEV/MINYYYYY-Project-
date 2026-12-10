@@ -1,5 +1,5 @@
 {
-  "name": "juryza",
+  "name": "Hackove",
   "private": true,
   "version": "0.1.0",
   "description": "Self-hosted hackathon platform with judging you can defend.",
@@ -7,7 +7,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev --filter='./apps/*'",
-    "dev:cli": "turbo run dev --filter=juryza",
+    "dev:cli": "turbo run dev --filter=Hackove",
     "lint": "turbo run lint",
     "lint:fix": "biome check . --write",
     "lint:unsafe": "biome check . --write --unsafe",
@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",
-    "@juryza/config": "workspace:*",
+    "@Hackove/config": "workspace:*",
     "husky": "^9.1.7",
     "turbo": "^2.11.4",
     "typescript": "^6.0.3",

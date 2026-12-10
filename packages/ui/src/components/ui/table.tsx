@@ -2,7 +2,7 @@
 
 import type * as React from "react";
 
-import { cn } from "@juryza/ui/lib/utils";
+import { cn } from "@Hackove/ui/lib/utils";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (

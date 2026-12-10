@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@juryza/ui/components",
-    "ui": "@juryza/ui/components/ui",
-    "utils": "@juryza/ui/lib/utils",
-    "lib": "@juryza/ui/lib",
-    "hooks": "@juryza/ui/hooks"
+    "components": "@Hackove/ui/components",
+    "ui": "@Hackove/ui/components/ui",
+    "utils": "@Hackove/ui/lib/utils",
+    "lib": "@Hackove/ui/lib",
+    "hooks": "@Hackove/ui/hooks"
   },
   "rtl": false,
   "menuColor": "default",

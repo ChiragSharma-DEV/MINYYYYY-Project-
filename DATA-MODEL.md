@@ -1,7 +1,7 @@
 # DATA-MODEL.md — schema, and the way in and out
 
 The whole schema is one file: `packages/database/src/schema.ts` (Drizzle,
-PostgreSQL 18). The `@juryza/database` workspace also owns the connection pool
+PostgreSQL 18). The `@Hackove/database` workspace also owns the connection pool
 and migration configuration. Every id is text with a type prefix (`evt_`,
 `prj_`, `tm_`, `scr_` …) so a value in a log or CSV says what it is; imported
 rows keep their original ids when free (fixture ids such as `prj_01` survive),
@@ -126,7 +126,7 @@ so references line up with the source data.
 ### In
 - `POST /api/events/import` (or the console's *Import & export* page) creates a
   new draft event from a bundle. **The bundle format is a superset of the
-  DOGFOOD `fixtures.json` shape**, so a Juryza export, the fixtures file, and
+  DOGFOOD `fixtures.json` shape**, so a Hackove export, the fixtures file, and
   any hand-written converter from another platform all import the same way.
   Ids are kept when free and remapped on collision; people are matched by email
   and missing accounts are created (password set via reset). The response

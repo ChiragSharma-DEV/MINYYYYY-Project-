@@ -1,4 +1,4 @@
-// Import as: import { environment, isProduction } from "@juryza/config/env";
+// Import as: import { environment, isProduction } from "@Hackove/config/env";
 
 /**
  * The active environment.

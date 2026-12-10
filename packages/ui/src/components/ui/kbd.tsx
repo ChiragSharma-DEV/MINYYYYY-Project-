@@ -1,4 +1,4 @@
-import { cn } from "@juryza/ui/lib/utils";
+import { cn } from "@Hackove/ui/lib/utils";
 
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (

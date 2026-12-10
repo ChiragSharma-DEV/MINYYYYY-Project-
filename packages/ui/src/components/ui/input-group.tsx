@@ -4,10 +4,10 @@ import type * as React from "react";
 
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { Button } from "@juryza/ui/components/ui/button";
-import { Input } from "@juryza/ui/components/ui/input";
-import { Textarea } from "@juryza/ui/components/ui/textarea";
-import { cn } from "@juryza/ui/lib/utils";
+import { Button } from "@Hackove/ui/components/ui/button";
+import { Input } from "@Hackove/ui/components/ui/input";
+import { Textarea } from "@Hackove/ui/components/ui/textarea";
+import { cn } from "@Hackove/ui/lib/utils";
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (

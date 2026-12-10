@@ -1,23 +1,23 @@
 # JUDGING.md — assignment, scoring, normalization, pairwise, voting
 
-This document explains — and defends — every number Juryza produces. The code
+This document explains — and defends — every number Hackove produces. The code
 it describes is small and pure:
 
 | Concern | Code |
 | --- | --- |
-| Assignment | `apps/juryza/src/lib/assignment.ts` |
-| Scoring & normalization | `apps/juryza/src/lib/scoring.ts` |
-| Pairwise (Bradley–Terry) | `apps/juryza/src/lib/bradley-terry.ts`, `lib/pairing.ts` |
-| Community voting | `apps/juryza/src/lib/voting.ts` |
-| Project similarity | `apps/juryza/src/lib/similarity.ts` |
-| The one results engine | `apps/juryza/src/lib/server/results.ts` |
+| Assignment | `apps/Hackove/src/lib/assignment.ts` |
+| Scoring & normalization | `apps/Hackove/src/lib/scoring.ts` |
+| Pairwise (Bradley–Terry) | `apps/Hackove/src/lib/bradley-terry.ts`, `lib/pairing.ts` |
+| Community voting | `apps/Hackove/src/lib/voting.ts` |
+| Project similarity | `apps/Hackove/src/lib/similarity.ts` |
+| The one results engine | `apps/Hackove/src/lib/server/results.ts` |
 
 **One engine, every surface.** The leaderboard, the organizer's results page,
 the compare view, the CSV export and the proof below all call
 `computeResults(event)`. They cannot disagree, and nothing is stored
 pre-aggregated: re-weighting the rubric or editing a score is reflected
 everywhere on the next read. Every function above is covered by unit tests in
-`apps/juryza/src/lib/__tests__/`.
+`apps/Hackove/src/lib/__tests__/`.
 
 ---
 
@@ -68,7 +68,7 @@ published.
 
 Judges differ in two systematic ways: **level** (one is generous, one is harsh)
 and **spread** (one uses 1–5, one uses 3–4). Averaging raw scores lets a
-project's rank depend on which judges happened to draw it. Juryza removes both
+project's rank depend on which judges happened to draw it. Hackove removes both
 effects per judge, then maps back to the familiar 1–5 scale:
 
 ```
@@ -115,7 +115,7 @@ the case.
 Regenerate against a seeded database:
 
 ```sh
-bun run --cwd apps/juryza src/lib/normalization-proof.ts sample-hack-2026
+bun run --cwd apps/Hackove src/lib/normalization-proof.ts sample-hack-2026
 ```
 
 It calls the production `computeResults`, so this is the live maths showing its

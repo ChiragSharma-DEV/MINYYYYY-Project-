@@ -1,12 +1,12 @@
 <!-- Vendored into this project from notils/create-notils. -->
 
-> **This is your code.** `@juryza/ui` lives at `packages/ui` in this
+> **This is your code.** `@Hackove/ui` lives at `packages/ui` in this
 > repository — edit it freely. Upstream source and design notes:
 > <https://github.com/notils/create-notils>
 
-# @juryza/ui
+# @Hackove/ui
 
-The shared UI kit for the juryza monorepo — [shadcn/ui](https://ui.shadcn.com/) components on [Base UI](https://base-ui.com/), plus the Tailwind v4 theme every app inherits.
+The shared UI kit for the Hackove monorepo — [shadcn/ui](https://ui.shadcn.com/) components on [Base UI](https://base-ui.com/), plus the Tailwind v4 theme every app inherits.
 
 shadcn lives here (never per-app) so there's **one design system and one place to add or update components**. Every app imports from this package.
 
@@ -20,12 +20,12 @@ src/
 └── styles/globals.css  # the canonical theme (tokens + @theme inline + dark mode)
 ```
 
-`components.json` configures the shadcn CLI to write into this package using the `@juryza/ui/*` aliases, on the `base-nova` style (Base UI base).
+`components.json` configures the shadcn CLI to write into this package using the `@Hackove/ui/*` aliases, on the `base-nova` style (Base UI base).
 
 ## Using components in an app
 
 ```tsx
-import { Button } from "@juryza/ui/components/ui/button";
+import { Button } from "@Hackove/ui/components/ui/button";
 ```
 
 One component = one import path. There is **no barrel file** — import each component by its own path so app bundles don't pull the whole component graph.
@@ -41,7 +41,7 @@ Base UI composition uses the `render` prop (not Radix's `asChild`); when renderi
 `src/styles/globals.css` is the **single source of truth** for the palette. Apps pull it in from their own `globals.css`:
 
 ```css
-@import "@juryza/ui/globals.css";
+@import "@Hackove/ui/globals.css";
 @source "../"; /* scan this app's own source for class names */
 ```
 
@@ -54,7 +54,7 @@ Base UI composition uses the `render` prop (not Radix's `asChild`); when renderi
 The package ships a neutral base palette. An app can override any token **after** the import, so multiple apps can each have their own brand while sharing the component shapes:
 
 ```css
-@import "@juryza/ui/globals.css";
+@import "@Hackove/ui/globals.css";
 @source "../";
 
 :root {

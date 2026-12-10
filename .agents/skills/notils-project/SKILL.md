@@ -1,11 +1,11 @@
 ---
 name: notils-project
-description: Canonical project specification for applications scaffolded with juryza. Defines architecture, conventions, project layout, naming rules, tooling, and implementation patterns. Read before creating or modifying code.
+description: Canonical project specification for applications scaffolded with Hackove. Defines architecture, conventions, project layout, naming rules, tooling, and implementation patterns. Read before creating or modifying code.
 ---
 
 # Notils Project Specification
 
-This project was scaffolded with **juryza** — an opinionated, production-first starter. Stack: Bun + Next.js 16 (App Router, React Compiler) + Tailwind CSS v4 + shadcn/ui on Base UI + Biome (and Turborepo if this is the monorepo shape), plus an auth stack and a Zod-schema-to-form renderer. Everything here is **your code** — edit it freely; there is no vendor lock-in.
+This project was scaffolded with **Hackove** — an opinionated, production-first starter. Stack: Bun + Next.js 16 (App Router, React Compiler) + Tailwind CSS v4 + shadcn/ui on Base UI + Biome (and Turborepo if this is the monorepo shape), plus an auth stack and a Zod-schema-to-form renderer. Everything here is **your code** — edit it freely; there is no vendor lock-in.
 
 This is a **specification, not a suggestion**: it is the source of truth for how the project is wired, and code generated or modified here is expected to follow it.
 
@@ -24,7 +24,7 @@ This is a **specification, not a suggestion**: it is the source of truth for how
 
 ## Which shape is this? (monorepo vs standalone)
 
-juryza scaffolds in one of two shapes. **Detect which one you're in before following paths below:**
+Hackove scaffolds in one of two shapes. **Detect which one you're in before following paths below:**
 
 - **Monorepo** — there is a top-level `packages/` directory and `workspaces` in the root `package.json`. The UI kit is a separate package (`packages/ui`), imported by its scoped name (e.g. `@<scope>/ui/components/ui/button`).
 - **Standalone** — no `packages/`, no workspaces; a single Next.js project. The UI kit lives in the app's own `src/` and is imported via the `@/*` alias (e.g. `@/components/ui/button`).
@@ -159,12 +159,12 @@ scaffold and is yours to edit, like every other file here.
 ## Forms and auth in this project
 
 The scaffold's optional packages (`api-client`, `auth-core`, `auth-custom`,
-`auth-better-auth`, `auth-ui`, `form-builder`) were **removed**: Juryza has one
+`auth-better-auth`, `auth-ui`, `form-builder`) were **removed**: Hackove has one
 auth provider and hand-built forms, so the provider contract and the
 schema-to-form renderer were indirection without reuse.
 
-- **Auth** is Better Auth, configured in `apps/juryza/src/lib/server/auth.ts`
-  (server) and `apps/juryza/src/lib/auth-client.ts` (browser). API routes resolve
+- **Auth** is Better Auth, configured in `apps/Hackove/src/lib/server/auth.ts`
+  (server) and `apps/Hackove/src/lib/auth-client.ts` (browser). API routes resolve
   the caller with `requireUser` / `requireRole` / `resolveIdentity` from
   `lib/server/identity.ts` (bearer API token or session cookie) and check
   per-event permissions with `lib/server/events.ts`. Authorization lives in the

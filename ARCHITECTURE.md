@@ -2,8 +2,8 @@
 
 ## In one paragraph
 
-Juryza is one Next.js 16 application (App Router, React 19, React Compiler)
-backed by PostgreSQL 18 through the `@juryza/database` workspace, with Better
+Hackove is one Next.js 16 application (App Router, React 19, React Compiler)
+backed by PostgreSQL 18 through the `@Hackove/database` workspace, with Better
 Auth for identity. It ships as two containers — the app and the database — and
 `docker compose up` applies tracked migrations, seeds the DOGFOOD fixtures plus
 a live sandbox event, writes `.dogfood.toml`, and serves on `:8080`, with no
@@ -55,7 +55,7 @@ Drizzle ─► PostgreSQL
 ## Where things live
 
 ```
-apps/juryza/src/
+apps/Hackove/src/
   app/
     (site)/              public: landing, /events, /e/<slug>/… (overview, projects,
                          project, teams, vote, leaderboard, compare), /u/<username>,

@@ -1,12 +1,12 @@
 # THREAT-MODEL.md — what we defend, what we don't
 
-An honest threat model: the attacks Juryza stops, how, and the ones it does
+An honest threat model: the attacks Hackove stops, how, and the ones it does
 not. The honest list is worth more than the heroic one.
 
 ## Assets and the trust boundary
 
 - **The API is the only trust boundary.** Every route under
-  `apps/juryza/src/app/api/**` resolves the caller (`lib/server/identity.ts`)
+  `apps/Hackove/src/app/api/**` resolves the caller (`lib/server/identity.ts`)
   and checks permission itself (`lib/server/events.ts` for per-event rules).
   The UI is untrusted; it hides nothing that the API would otherwise hand out.
   The app's own pages use the same REST API as any client.
@@ -93,7 +93,7 @@ not. The honest list is worth more than the heroic one.
 - **Certificates** are HMAC-SHA256 over the canonical record (serial, event,
   subject, kind, statement, review count, issue time); the public verifier
   recomputes it, so any edited field reads as invalid.
-- **Webhooks** are signed per subscription (`X-Juryza-Signature: sha256=…`),
+- **Webhooks** are signed per subscription (`X-Hackove-Signature: sha256=…`),
   and the secret is shown once.
 
 ### Auditability

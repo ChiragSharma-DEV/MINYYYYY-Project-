@@ -5,8 +5,8 @@ import { useState } from "react";
 
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 
-import { Input } from "@juryza/ui/components/ui/input";
-import { cn } from "@juryza/ui/lib/utils";
+import { Input } from "@Hackove/ui/components/ui/input";
+import { cn } from "@Hackove/ui/lib/utils";
 
 function PasswordInput({ className, disabled, ...props }: React.ComponentProps<"input">) {
   const [visible, setVisible] = useState(false);

@@ -8,7 +8,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Juryza theme. Neutral, slightly cool surfaces with a violet brand colour.
+ * Hackove theme. Neutral, slightly cool surfaces with a violet brand colour.
  * Every colour in the app comes from these tokens — components never use raw
  * palette classes — so light and dark stay in step.
  */

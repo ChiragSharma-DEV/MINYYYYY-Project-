@@ -1,6 +1,6 @@
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 
-import { cn } from "@juryza/ui/lib/utils";
+import { cn } from "@Hackove/ui/lib/utils";
 
 function Slider({
   className,

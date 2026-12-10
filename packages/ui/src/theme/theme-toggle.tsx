@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"; // Import hooks
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
-import { Button } from "@juryza/ui/components/ui/button";
+import { Button } from "@Hackove/ui/components/ui/button";
 
 export const ThemeToggle = () => {
   const { theme, setTheme } = useTheme();

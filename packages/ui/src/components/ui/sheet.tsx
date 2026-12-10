@@ -5,8 +5,8 @@ import type * as React from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
 
-import { Button } from "@juryza/ui/components/ui/button";
-import { cn } from "@juryza/ui/lib/utils";
+import { Button } from "@Hackove/ui/components/ui/button";
+import { cn } from "@Hackove/ui/lib/utils";
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;

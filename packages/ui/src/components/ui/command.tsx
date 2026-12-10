@@ -11,9 +11,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@juryza/ui/components/ui/dialog";
-import { InputGroup, InputGroupAddon } from "@juryza/ui/components/ui/input-group";
-import { cn } from "@juryza/ui/lib/utils";
+} from "@Hackove/ui/components/ui/dialog";
+import { InputGroup, InputGroupAddon } from "@Hackove/ui/components/ui/input-group";
+import { cn } from "@Hackove/ui/lib/utils";
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (

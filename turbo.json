@@ -16,7 +16,7 @@
     },
     "test": {
       "dependsOn": ["^test"],
-      "env": ["JURYZA_TEST_URL"],
+      "env": ["Hackove_TEST_URL"],
       "cache": false
     },
     "dev": {

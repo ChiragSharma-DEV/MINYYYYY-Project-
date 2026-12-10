@@ -1,4 +1,4 @@
-# Juryza — one command to a seeded, working portal.
+# Hackove — one command to a seeded, working portal.
 #
 #   docker compose up
 #
@@ -14,18 +14,18 @@ services:
   db:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: juryza
-      POSTGRES_PASSWORD: juryza
-      POSTGRES_DB: juryza
+      POSTGRES_USER: Hackove
+      POSTGRES_PASSWORD: Hackove
+      POSTGRES_DB: Hackove
     # Keep local development access on this machine only.
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       # PostgreSQL 18 places data in a subdirectory of /var/lib/postgresql, so
       # the mount sits one level up (see docker-library/postgres#37).
-      - juryza-db:/var/lib/postgresql
+      - Hackove-db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U juryza -d juryza"]
+      test: ["CMD-SHELL", "pg_isready -U Hackove -d Hackove"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -33,12 +33,12 @@ services:
   portal:
     build:
       context: .
-      dockerfile: apps/juryza/Dockerfile
+      dockerfile: apps/Hackove/Dockerfile
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://juryza:juryza@db:5432/juryza
+      DATABASE_URL: postgres://Hackove:Hackove@db:5432/Hackove
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: http://localhost:8080
       PORTAL_BASE_URL: http://localhost:8080
@@ -63,4 +63,4 @@ services:
       retries: 5
 
 volumes:
-  juryza-db:
+  Hackove-db:

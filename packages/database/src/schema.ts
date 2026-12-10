@@ -1,5 +1,5 @@
 /**
- * Drizzle schema for Juryza — the whole persistence model in one file.
+ * Drizzle schema for Hackove — the whole persistence model in one file.
  *
  * Two families of tables live here:
  *

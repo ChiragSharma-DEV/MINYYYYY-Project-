@@ -1,19 +1,19 @@
 <!-- Vendored into this project from notils/create-notils. -->
 
-> **This is your code.** `@juryza/config` lives at `packages/config` in this
+> **This is your code.** `@Hackove/config` lives at `packages/config` in this
 > repository — edit it freely. Upstream source and design notes:
 > <https://github.com/notils/create-notils>
 
-# @juryza/config
+# @Hackove/config
 
-Shared configuration for the juryza monorepo — TypeScript and Biome presets consumed by every app and package. Centralizing them here keeps tooling consistent and lets a single edit propagate everywhere.
+Shared configuration for the Hackove monorepo — TypeScript and Biome presets consumed by every app and package. Centralizing them here keeps tooling consistent and lets a single edit propagate everywhere.
 
 ## What's inside
 
 | File                  | Purpose                                                                 |
 | --------------------- | ----------------------------------------------------------------------- |
 | `tsconfig.base.json`  | Base TypeScript config — `strict`, `moduleResolution: bundler`, `esnext`, `erasableSyntaxOnly`. Everything extends this. |
-| `tsconfig.react.json` | React library preset (`jsx: react-jsx`). For packages like `@juryza/ui`. |
+| `tsconfig.react.json` | React library preset (`jsx: react-jsx`). For packages like `@Hackove/ui`. |
 | `tsconfig.nextjs.json`| Next.js app preset (`next` plugin, `jsx: preserve`, `noEmit`). For apps. |
 | `biome.json`          | Biome lint + format rules (replaces ESLint + Prettier).                 |
 
@@ -25,10 +25,10 @@ These are exposed via the package `exports` map, so consumers reference them by 
 
 ```jsonc
 // an app
-{ "extends": "@juryza/config/tsconfig.nextjs.json" }
+{ "extends": "@Hackove/config/tsconfig.nextjs.json" }
 
 // a React library package
-{ "extends": "@juryza/config/tsconfig.react.json" }
+{ "extends": "@Hackove/config/tsconfig.react.json" }
 ```
 
 **Biome** — the root `biome.json` extends the shared rules:
@@ -36,7 +36,7 @@ These are exposed via the package `exports` map, so consumers reference them by 
 ```jsonc
 {
   "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
-  "extends": ["@juryza/config/biome.json"]
+  "extends": ["@Hackove/config/biome.json"]
 }
 ```
 
