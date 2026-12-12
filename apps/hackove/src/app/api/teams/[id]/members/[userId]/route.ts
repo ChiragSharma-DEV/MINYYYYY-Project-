@@ -4,7 +4,7 @@ import { db, team, teamMember } from "@/lib/db";
 import { submissionsAreOpen } from "@/lib/phase";
 import { audit } from "@/lib/server/audit";
 import { canManage, findEvent } from "@/lib/server/events";
-import { badRequest, forbidden, handle, notFound } from "@/lib/server/http";
+import { badRequest, forbidden, handle, notFound, parseId } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/identity";
 
 /**
@@ -15,11 +15,13 @@ import { requireUser } from "@/lib/server/identity";
  * starts.
  */
 export const DELETE = handle<{ id: string; userId: string }>(
-  async (req, { id: teamId, userId }) => {
+  async (req, { id: rawTeamId, userId: rawUserId }) => {
     const me = await requireUser(req);
+    const teamId = parseId(rawTeamId, "team id");
+    const userId = parseId(rawUserId, "user id");
     const [t] = await db.select().from(team).where(eq(team.id, teamId)).limit(1);
     if (!t) throw notFound("Team not found");
-    const e = await findEvent(t.eventId);
+    const e = await findEvent(String(t.eventId));
     if (!e) throw notFound("Team not found");
 
     const members = await db

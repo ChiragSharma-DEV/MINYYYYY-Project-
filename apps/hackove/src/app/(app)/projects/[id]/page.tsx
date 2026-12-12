@@ -123,7 +123,7 @@ interface ProjectData {
 interface Fields {
   title: string;
   tagline: string;
-  trackId: string | null;
+  trackId: number | null;
   techTags: string[];
   repoUrl: string;
   liveUrl: string;
@@ -328,7 +328,7 @@ function ProjectDocument({ data }: { data: ProjectData }) {
   useEffect(() => {
     if (!canEdit) return;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+      if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === "s") {
         e.preventDefault();
         if (Object.keys(changes(latest.current, savedRef.current)).length) {
           void flush();

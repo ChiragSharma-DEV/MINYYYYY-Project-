@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { db, session, user as userTable } from "@/lib/db";
 import { audit } from "@/lib/server/audit";
-import { badRequest, handle, notFound, readBody } from "@/lib/server/http";
+import { badRequest, handle, notFound, parseId, readBody } from "@/lib/server/http";
 import { requireRole } from "@/lib/server/identity";
 
 /**
@@ -16,8 +16,9 @@ const body = z.object({
   banned: z.boolean().optional(),
 });
 
-export const PATCH = handle<{ id: string }>(async (req, { id: userId }) => {
+export const PATCH = handle<{ id: string }>(async (req, { id: rawId }) => {
   const me = await requireRole(req, "admin");
+  const userId = parseId(rawId, "user id");
   const b = await readBody(req, body);
   if (userId === me.userId) throw badRequest("You cannot change your own role or suspend yourself");
   const [u] = await db

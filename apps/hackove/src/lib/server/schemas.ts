@@ -56,7 +56,7 @@ export const eventPatch = z.object(eventFields).partial();
 export const projectInput = z.object({
   title: z.string().trim().min(1, "Give your project a title").max(100),
   tagline: z.string().trim().max(160).nullish(),
-  trackId: z.string().nullish(),
+  trackId: z.coerce.number().int().positive().nullish(),
   content: richDoc,
   thumbnailUrl: optionalUrl,
   videoUrl: optionalUrl,

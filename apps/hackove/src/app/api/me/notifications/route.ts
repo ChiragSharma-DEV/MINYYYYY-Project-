@@ -92,9 +92,9 @@ export const GET = handle(async (req: NextRequest) => {
   ]);
 
   const allEventsMap = new Map<
-    string,
+    number,
     {
-      eventId: string;
+      eventId: number;
       eventName: string;
       eventSlug: string;
       submissionsClose: Date;

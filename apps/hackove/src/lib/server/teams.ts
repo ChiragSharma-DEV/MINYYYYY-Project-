@@ -4,7 +4,7 @@ import { db, project, team, teamMember, user as userTable } from "@/lib/db";
 
 /** Team read helpers shared by the team routes and server-rendered pages. */
 
-export async function teamMembers(teamId: string) {
+export async function teamMembers(teamId: number) {
   return db
     .select({
       id: userTable.id,
@@ -21,7 +21,7 @@ export async function teamMembers(teamId: string) {
     .orderBy(asc(teamMember.joinedAt));
 }
 
-export async function memberCount(teamId: string): Promise<number> {
+export async function memberCount(teamId: number): Promise<number> {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(teamMember)
@@ -29,7 +29,7 @@ export async function memberCount(teamId: string): Promise<number> {
   return row?.n ?? 0;
 }
 
-export async function teamProject(teamId: string) {
+export async function teamProject(teamId: number) {
   const [p] = await db
     .select({ id: project.id, title: project.title, status: project.status })
     .from(project)
@@ -38,7 +38,7 @@ export async function teamProject(teamId: string) {
   return p ?? null;
 }
 
-export async function findTeam(teamId: string) {
+export async function findTeam(teamId: number) {
   const [t] = await db.select().from(team).where(eq(team.id, teamId)).limit(1);
   return t ?? null;
 }

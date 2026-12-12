@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ArrowLeft, ChevronsUpDown, ExternalLink } from "lucide-react";
+import { ArrowLeft, ChevronsUpDown, ExternalLink, LayoutDashboard } from "lucide-react";
 
 import {
   Sidebar,
@@ -42,18 +42,21 @@ function Groups({ groups, pathname }: { groups: NavGroup[]; pathname: string }) 
       <SidebarGroupLabel>{g.label}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
-          {g.items.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                isActive={isActive(pathname, item.href, item.exact)}
-                tooltip={item.label}
-                render={<Link href={item.href} />}
-              >
-                <item.icon />
-                <span>{item.label}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          {g.items.map((item) => {
+            const active = isActive(pathname, item.href, item.exact);
+            return (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  isActive={active}
+                  tooltip={item.label}
+                  render={<Link href={item.href} aria-current={active ? "page" : undefined} />}
+                >
+                  <item.icon />
+                  <span>{item.label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          })}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
@@ -87,6 +90,12 @@ export function AppSidebar({ viewer }: { viewer: Viewer }) {
           <>
             <SidebarGroup>
               <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Dashboard" render={<Link href="/dashboard" />}>
+                    <LayoutDashboard />
+                    <span>Dashboard</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton tooltip="All my events" render={<Link href="/manage" />}>
                     <ArrowLeft />

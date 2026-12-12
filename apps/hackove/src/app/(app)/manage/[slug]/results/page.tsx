@@ -376,10 +376,10 @@ function Ranking({ data }: { data: Results }) {
   const [track, setTrack] = useState<string>("all");
   const tracks = [
     ...new Map(
-      data.projects.filter((p) => p.trackId).map((p) => [p.trackId as string, p.trackName ?? ""])
+      data.projects.filter((p) => p.trackId).map((p) => [String(p.trackId), p.trackName ?? ""])
     ).entries(),
   ];
-  const rows = data.projects.filter((p) => track === "all" || p.trackId === track);
+  const rows = data.projects.filter((p) => track === "all" || String(p.trackId) === track);
   const moved = data.projects.filter(
     (p) => p.rank !== null && p.rawRank !== null && p.rank !== p.rawRank
   ).length;
@@ -684,7 +684,7 @@ function Calibration({ judges }: { judges: JudgeRow[] }) {
  * (a simple beeswarm). Hover or focus a dot to read its judge.
  */
 function JudgeStrip({ judges, globalMean }: { judges: JudgeRow[]; globalMean: number }) {
-  const [hover, setHover] = useState<string | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
   const W = 640;
   const pad = 16;
   const lanePx = 14;

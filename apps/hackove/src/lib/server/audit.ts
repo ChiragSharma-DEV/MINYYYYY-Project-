@@ -1,5 +1,4 @@
 import { auditLog, db } from "@/lib/db";
-import { id } from "@/lib/ids";
 import type { Identity } from "@/lib/server/identity";
 
 /**
@@ -12,22 +11,21 @@ import type { Identity } from "@/lib/server/identity";
  * Deliberately never throws: an audit write must not fail the action it records.
  */
 export async function audit(entry: {
-  eventId?: string | null;
+  eventId?: number | null;
   actor?: Identity | null;
   action: string;
-  target?: string | null;
+  target?: string | number | null;
   detail?: Record<string, unknown>;
   req?: Request;
 }): Promise<void> {
   try {
     await db.insert(auditLog).values({
-      id: id.audit(),
       eventId: entry.eventId ?? null,
       actorId: entry.actor?.userId ?? null,
       actorName: entry.actor?.name ?? null,
       actorRole: entry.actor?.role ?? null,
       action: entry.action,
-      target: entry.target ?? null,
+      target: entry.target != null ? String(entry.target) : null,
       detail: entry.detail ?? null,
       ipAddress: entry.req?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
     });

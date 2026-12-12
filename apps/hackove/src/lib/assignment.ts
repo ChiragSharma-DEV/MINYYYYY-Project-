@@ -19,19 +19,19 @@
  */
 
 export interface AssignableJudge {
-  id: string;
-  tracks: string[]; // empty = all tracks
-  conflicts?: Set<string>; // project ids this judge must not review
+  id: number;
+  tracks: number[]; // empty = all tracks
+  conflicts?: Set<number>; // project ids this judge must not review
 }
 
 export interface AssignableProject {
-  id: string;
-  trackId: string | null;
+  id: number;
+  trackId: number | null;
 }
 
 export interface AssignmentPair {
-  judgeId: string;
-  projectId: string;
+  judgeId: number;
+  projectId: number;
   batch: number;
 }
 
@@ -45,10 +45,10 @@ export function balanced(
   judges: AssignableJudge[],
   projects: AssignableProject[],
   reviewsPerProject: number,
-  existing: { judgeId: string; projectId: string }[] = []
+  existing: { judgeId: number; projectId: number }[] = []
 ): AssignmentPair[] {
-  const load = new Map<string, number>(judges.map((j) => [j.id, 0]));
-  const have = new Map<string, Set<string>>();
+  const load = new Map<number, number>(judges.map((j) => [j.id, 0]));
+  const have = new Map<number, Set<number>>();
   for (const a of existing) {
     load.set(a.judgeId, (load.get(a.judgeId) ?? 0) + 1);
     have.set(a.projectId, (have.get(a.projectId) ?? new Set()).add(a.judgeId));
@@ -56,16 +56,14 @@ export function balanced(
 
   const pool = (p: AssignableProject) =>
     judges.filter((j) => eligible(j, p) && !have.get(p.id)?.has(j.id));
-  const order = [...projects].sort(
-    (a, b) => pool(a).length - pool(b).length || a.id.localeCompare(b.id)
-  );
+  const order = [...projects].sort((a, b) => pool(a).length - pool(b).length || a.id - b.id);
 
   const pairs: AssignmentPair[] = [];
   for (const project of order) {
     const need = reviewsPerProject - (have.get(project.id)?.size ?? 0);
     if (need <= 0) continue;
     const candidates = pool(project).sort(
-      (a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0) || a.id.localeCompare(b.id)
+      (a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0) || a.id - b.id
     );
     for (const judge of candidates.slice(0, need)) {
       pairs.push({ judgeId: judge.id, projectId: project.id, batch: 1 });
@@ -94,10 +92,10 @@ export function batched(
 /** Coverage summary for a set of pairs — what the organizer sees before committing. */
 export function coverage(
   projects: AssignableProject[],
-  pairs: { projectId: string }[],
+  pairs: { projectId: number }[],
   target: number
 ) {
-  const count = new Map<string, number>();
+  const count = new Map<number, number>();
   for (const p of pairs) count.set(p.projectId, (count.get(p.projectId) ?? 0) + 1);
   const under = projects.filter((p) => (count.get(p.id) ?? 0) < target).map((p) => p.id);
   return {

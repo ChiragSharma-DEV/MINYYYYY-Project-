@@ -21,7 +21,7 @@ import { forbidden, unauthorized } from "@/lib/server/http";
  */
 
 export interface Identity {
-  userId: string;
+  userId: number;
   role: Role;
   email: string;
   name: string;
@@ -63,11 +63,13 @@ async function fromHeaders(h: Headers): Promise<Identity | null> {
 
   const session = await auth.api.getSession({ headers: h });
   if (!session?.user) return null;
+  const sessionUserId = Number(session.user.id);
+  if (!Number.isInteger(sessionUserId) || sessionUserId <= 0) return null;
   // Re-read the row so profile edits and role changes apply immediately.
   const [row] = await db
     .select(identityColumns)
     .from(userTable)
-    .where(eq(userTable.id, session.user.id))
+    .where(eq(userTable.id, sessionUserId))
     .limit(1);
   if (!row || row.banned) return null;
   const { banned: _banned, ...identity } = row;

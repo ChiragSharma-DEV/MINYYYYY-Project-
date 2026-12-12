@@ -141,7 +141,7 @@ export default function LeaderboardPage() {
       project: data.projects.find((p) => p.awards.some((a) => a.prizeId === pz.id)),
     }))
     .filter((w) => w.project);
-  const href = (id: string) => `/e/${slug}/projects/${id}`;
+  const href = (id: number) => `/e/${slug}/projects/${id}`;
 
   return (
     <div className="flex flex-col gap-8">
@@ -256,7 +256,7 @@ export default function LeaderboardPage() {
   );
 }
 
-function Podium({ top, href }: { top: Row[]; href: (id: string) => string }) {
+function Podium({ top, href }: { top: Row[]; href: (id: number) => string }) {
   // Visual order 2 · 1 · 3 on wide screens; natural order on mobile.
   const order = ["sm:order-2", "sm:order-1", "sm:order-3"];
   const lift = ["sm:pt-0", "sm:pt-8", "sm:pt-12"];
@@ -314,7 +314,7 @@ function Podium({ top, href }: { top: Row[]; href: (id: string) => string }) {
   );
 }
 
-function ProjectCell({ p, href }: { p: Row; href: (id: string) => string }) {
+function ProjectCell({ p, href }: { p: Row; href: (id: number) => string }) {
   return (
     <Link href={href(p.id)} className="flex min-w-0 items-center gap-3 hover:underline">
       <ProjectCover project={p} size="sm" className="size-8 shrink-0 rounded-md" />
@@ -391,7 +391,7 @@ function RankBadge({ rank }: { rank: number | null }) {
   );
 }
 
-function OverallTable({ rows, href }: { rows: Row[]; href: (id: string) => string }) {
+function OverallTable({ rows, href }: { rows: Row[]; href: (id: number) => string }) {
   return (
     <div className="rounded-xl border">
       <Table>
@@ -449,7 +449,7 @@ function OverallTable({ rows, href }: { rows: Row[]; href: (id: string) => strin
   );
 }
 
-function ByTrack({ rows, href }: { rows: Row[]; href: (id: string) => string }) {
+function ByTrack({ rows, href }: { rows: Row[]; href: (id: number) => string }) {
   const tracks = new Map<string, Row[]>();
   for (const r of rows) {
     const k = r.trackName ?? "No track";
@@ -489,7 +489,7 @@ function ByTrack({ rows, href }: { rows: Row[]; href: (id: string) => string }) 
   );
 }
 
-function CommunityTable({ rows, href }: { rows: Row[]; href: (id: string) => string }) {
+function CommunityTable({ rows, href }: { rows: Row[]; href: (id: number) => string }) {
   const list = rows
     .filter((r) => r.votes > 0)
     .sort((a, b) => b.votes - a.votes || b.voters - a.voters);
@@ -538,7 +538,7 @@ function CommunityTable({ rows, href }: { rows: Row[]; href: (id: string) => str
   );
 }
 
-function PairwiseTable({ rows, href }: { rows: Row[]; href: (id: string) => string }) {
+function PairwiseTable({ rows, href }: { rows: Row[]; href: (id: number) => string }) {
   const list = rows
     .filter((r) => r.pairwise)
     .sort((a, b) => (b.pairwise?.strength ?? 0) - (a.pairwise?.strength ?? 0));

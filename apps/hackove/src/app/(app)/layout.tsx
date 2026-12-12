@@ -5,6 +5,7 @@ import { SidebarInset, SidebarProvider } from "@Hackove/ui/components/ui/sidebar
 
 import { AppHeader } from "@/components/app-shell/app-header";
 import { AppSidebar } from "@/components/app-shell/app-sidebar";
+import { MobileAppNav } from "@/components/app-shell/mobile-nav";
 import { ViewerProvider } from "@/components/viewer";
 import { loadViewer } from "@/lib/server/viewer";
 
@@ -21,15 +22,23 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
   return (
     <ViewerProvider viewer={viewer}>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       <SidebarProvider>
         <AppSidebar viewer={viewer} />
         <SidebarInset className="min-w-0">
           <AppHeader viewer={viewer} />
-          <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col gap-8 p-4 sm:p-6 lg:p-8">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col gap-8 p-4 pb-24 outline-none sm:p-6 md:pb-8 lg:p-8"
+          >
             {children}
-          </div>
+          </main>
         </SidebarInset>
       </SidebarProvider>
+      <MobileAppNav viewer={viewer} />
     </ViewerProvider>
   );
 }

@@ -2,7 +2,6 @@ import { and, desc, eq, like, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db, project, teamMember, vote } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { votingIsOpen } from "@/lib/phase";
 import { audit } from "@/lib/server/audit";
 import { loadEvent, loadManagedEvent } from "@/lib/server/events";
@@ -38,7 +37,10 @@ const ANON_PER_IP = 3;
  *      signals (voters per IP, burst activity). Never public while voting runs.
  */
 
-const body = z.object({ projectId: z.string().min(1), votes: z.number().int().min(0).max(50) });
+const body = z.object({
+  projectId: z.coerce.number().int().positive(),
+  votes: z.number().int().min(0).max(50),
+});
 
 export const POST = handle<P>(async (req, { event: ref }) => {
   const me = await resolveIdentity(req);
@@ -137,7 +139,6 @@ export const POST = handle<P>(async (req, { event: ref }) => {
       await tx
         .insert(vote)
         .values({
-          id: id.vote(),
           eventId: e.id,
           projectId: b.projectId,
           voterKey,

@@ -68,13 +68,13 @@ import { voteCost } from "@/lib/voting";
 
 interface ProjectResponse {
   project: Json<Project>;
-  event: { id: string; slug: string; name: string; submissionsClose: string; hue: number };
+  event: { id: number; slug: string; name: string; submissionsClose: string; hue: number };
   track: Json<Track> | null;
   team: {
-    id: string;
+    id: number;
     name: string;
     members: {
-      id: string;
+      id: number;
       name: string;
       username: string | null;
       image: string | null;
@@ -96,17 +96,17 @@ type ResultsResponse =
   | ({ published: boolean; preview: boolean } & Json<EventResults>);
 
 interface CommentRow {
-  id: string;
+  id: number;
   body: string;
   createdAt: string;
-  authorId: string | null;
+  authorId: number | null;
   authorName: string;
   authorUsername: string | null;
   authorImage: string | null;
 }
 
 interface SimilarRow {
-  id: string;
+  id: number;
   title: string;
   tagline: string | null;
   techTags: string[];
@@ -297,7 +297,7 @@ export default function ProjectPage() {
   );
 }
 
-function ResultsCard({ slug, projectId }: { slug: string; projectId: string }) {
+function ResultsCard({ slug, projectId }: { slug: string; projectId: number }) {
   const { data } = useQuery({
     queryKey: ["results", slug],
     queryFn: () => api.get<ResultsResponse>(`/api/events/${slug}/results`),
@@ -360,7 +360,7 @@ function ResultsCard({ slug, projectId }: { slug: string; projectId: string }) {
   );
 }
 
-function VoteCard({ slug, projectId }: { slug: string; projectId: string }) {
+function VoteCard({ slug, projectId }: { slug: string; projectId: number }) {
   const { data: ballot } = useBallot(slug);
   const cast = useCastVote(slug);
   const pathname = usePathname();
@@ -468,7 +468,7 @@ function TeamCard({ team }: { team: ProjectResponse["team"] }) {
   );
 }
 
-function SimilarList({ slug, projectId }: { slug: string; projectId: string }) {
+function SimilarList({ slug, projectId }: { slug: string; projectId: number }) {
   const { data, isLoading } = useQuery({
     queryKey: ["similar", projectId],
     queryFn: () => api.get<{ similar: SimilarRow[] }>(`/api/projects/${projectId}/similar`),
@@ -526,7 +526,7 @@ function SimilarList({ slug, projectId }: { slug: string; projectId: string }) {
   );
 }
 
-function Comments({ projectId, canModerate }: { projectId: string; canModerate: boolean }) {
+function Comments({ projectId, canModerate }: { projectId: number; canModerate: boolean }) {
   const viewer = useViewer();
   const pathname = usePathname();
   const qc = useQueryClient();
@@ -538,7 +538,7 @@ function Comments({ projectId, canModerate }: { projectId: string; canModerate: 
   });
   const post = useMutation({
     mutationFn: (text: string) =>
-      api.post<{ id: string }>(`/api/projects/${projectId}/comments`, { body: text }),
+      api.post<{ id: number }>(`/api/projects/${projectId}/comments`, { body: text }),
     onSuccess: () => {
       setBody("");
       qc.invalidateQueries({ queryKey: key });
@@ -546,7 +546,7 @@ function Comments({ projectId, canModerate }: { projectId: string; canModerate: 
     onError: (e) => toast.error(e.message),
   });
   const remove = useMutation({
-    mutationFn: (commentId: string) => api.delete(`/api/comments/${commentId}`),
+    mutationFn: (commentId: number) => api.delete(`/api/comments/${commentId}`),
     onSuccess: () => {
       toast.success("Comment deleted");
       qc.invalidateQueries({ queryKey: key });

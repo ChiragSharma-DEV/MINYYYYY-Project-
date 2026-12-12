@@ -2,7 +2,6 @@ import { desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { announcement, db } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
 import { loadEvent, loadManagedEvent } from "@/lib/server/events";
 import { created, handle, readBody } from "@/lib/server/http";
@@ -38,16 +37,19 @@ export const POST = handle<P>(async (req, { event: ref }) => {
   const me = await requireUser(req);
   const e = await loadManagedEvent(ref, me);
   const b = await readBody(req, body);
-  const annId = id.announcement();
   const bodyText = typeof b.body === "string" ? b.body : JSON.stringify(b.body);
-  await db.insert(announcement).values({
-    id: annId,
-    eventId: e.id,
-    authorId: me.userId,
-    title: b.title,
-    body: bodyText,
-    pinned: b.pinned,
-  });
+  const [inserted] = await db
+    .insert(announcement)
+    .values({
+      eventId: e.id,
+      authorId: me.userId,
+      title: b.title,
+      body: bodyText,
+      pinned: b.pinned,
+    })
+    .returning({ id: announcement.id });
+  if (!inserted) throw new Error("Failed to insert announcement");
+  const annId = inserted.id;
   await audit({
     eventId: e.id,
     actor: me,

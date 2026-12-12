@@ -69,7 +69,7 @@ function Gallery() {
 
   const [draft, setDraft] = useState(q);
   const [comparing, setComparing] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<number[]>([]);
 
   const setParams = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(search.toString());
@@ -122,7 +122,7 @@ function Gallery() {
   const tracks = ev?.tracks ?? [];
   const trackItems = [
     { value: "all", label: "All tracks" },
-    ...tracks.map((t) => ({ value: t.id, label: t.name })),
+    ...tracks.map((t) => ({ value: String(t.id), label: t.name })),
   ];
   const sortItems = [
     { value: "newest", label: "Newest first" },
@@ -130,11 +130,11 @@ function Gallery() {
   ];
   const filtered = Boolean(q || trackId || tag);
 
-  const toggle = (id: string) =>
+  const toggle = (id: number) =>
     setSelected((s) =>
       s.includes(id) ? s.filter((x) => x !== id) : s.length >= MAX_COMPARE ? s : [...s, id]
     );
-  const titleOf = (id: string) => all?.projects.find((p) => p.id === id)?.title ?? "Project";
+  const titleOf = (id: number) => all?.projects.find((p) => p.id === id)?.title ?? "Project";
 
   return (
     <div className={cn("flex flex-col gap-6", comparing && "pb-28")}>
@@ -253,7 +253,7 @@ function Gallery() {
               {q && <Badge variant="secondary">“{q}”</Badge>}
               {trackId && (
                 <Badge variant="secondary">
-                  {tracks.find((t) => t.id === trackId)?.name ?? "Track"}
+                  {tracks.find((t) => String(t.id) === trackId)?.name ?? "Track"}
                 </Badge>
               )}
               {tag && <Badge variant="secondary">{tag}</Badge>}

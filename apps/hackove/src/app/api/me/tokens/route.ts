@@ -4,9 +4,9 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { apiToken, db } from "@/lib/db";
-import { id, secretToken } from "@/lib/ids";
+import { secretToken } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
-import { created, handle, notFound, readBody } from "@/lib/server/http";
+import { created, handle, notFound, parseId, readBody } from "@/lib/server/http";
 import { hashToken, requireUser } from "@/lib/server/identity";
 
 /**
@@ -38,21 +38,24 @@ export const POST = handle(async (req: NextRequest) => {
   const me = await requireUser(req);
   const { label } = await readBody(req, z.object({ label: z.string().trim().min(1).max(60) }));
   const token = `jz_${secretToken(40)}`;
-  const tokenId = id.apiToken();
-  await db.insert(apiToken).values({
-    id: tokenId,
-    userId: me.userId,
-    label,
-    tokenHash: hashToken(token),
-    prefix: token.slice(0, 9),
-  });
+  const [inserted] = await db
+    .insert(apiToken)
+    .values({
+      userId: me.userId,
+      label,
+      tokenHash: hashToken(token),
+      prefix: token.slice(0, 9),
+    })
+    .returning({ id: apiToken.id });
+  if (!inserted) throw new Error("Failed to insert token");
+  const tokenId = inserted.id;
   await audit({ actor: me, action: "token.created", target: tokenId, detail: { label }, req });
   return created({ id: tokenId, token });
 });
 
 export const DELETE = handle(async (req: NextRequest) => {
   const me = await requireUser(req);
-  const tokenId = new URL(req.url).searchParams.get("id") ?? "";
+  const tokenId = parseId(new URL(req.url).searchParams.get("id") ?? "", "token id");
   const res = await db
     .delete(apiToken)
     .where(and(eq(apiToken.id, tokenId), eq(apiToken.userId, me.userId)));

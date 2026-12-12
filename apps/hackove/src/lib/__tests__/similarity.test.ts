@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { type ComparableProject, cosine, nearest, similarPairs, tokenize } from "@/lib/similarity";
 
 const solar: ComparableProject = {
-  id: "solar",
+  id: 1,
   title: "SunTrack",
   tagline: "Solar panel output forecasting",
   description:
@@ -12,21 +12,21 @@ const solar: ComparableProject = {
   repoUrl: "https://github.com/team/suntrack",
 };
 const solar2: ComparableProject = {
-  id: "solar2",
+  id: 2,
   title: "PanelCast",
   tagline: "Forecast rooftop solar output",
   description: "Weather-driven forecasting of rooftop solar panel output with degradation alerts.",
   techTags: ["python", "weather"],
 };
 const recipes: ComparableProject = {
-  id: "recipes",
+  id: 3,
   title: "Pantry Chef",
   tagline: "Recipes from leftovers",
   description: "Suggests dinners from whatever ingredients remain in your fridge and pantry.",
   techTags: ["react"],
 };
 const music: ComparableProject = {
-  id: "music",
+  id: 4,
   title: "Chord Buddy",
   tagline: "Guitar chord trainer",
   description: "Listens through the microphone and grades guitar chord changes in real time.",
@@ -63,7 +63,7 @@ describe("similarPairs", () => {
 
   test("near-duplicate write-ups are detected with shared terms", () => {
     const pairs = similarPairs([solar, solar2, recipes, music], 0.3);
-    expect(pairs[0]).toMatchObject({ a: "solar", b: "solar2" });
+    expect(pairs[0]).toMatchObject({ a: 1, b: 2 });
     expect(pairs[0]?.reasons).toEqual(["Overlapping description and tags"]);
     expect(pairs[0]?.sharedTerms).toContain("solar");
   });
@@ -72,18 +72,18 @@ describe("similarPairs", () => {
 describe("nearest", () => {
   test("orders by similarity, excludes the target and zero matches", () => {
     const partly: ComparableProject = {
-      id: "partly",
+      id: 5,
       title: "Weather Wall",
       tagline: "Weather forecast dashboard",
       techTags: ["python"],
     };
-    const out = nearest([solar, recipes, solar2, music, partly], "solar", 4);
-    expect(out.map((n) => n.id)).toEqual(["solar2", "partly"]);
+    const out = nearest([solar, recipes, solar2, music, partly], 1, 4);
+    expect(out.map((n) => n.id)).toEqual([2, 5]);
     expect(out[0]?.score ?? 0).toBeGreaterThan(out[1]?.score ?? 0);
   });
 
   test("unknown target gives nothing", () => {
-    expect(nearest([solar, solar2], "missing")).toEqual([]);
+    expect(nearest([solar, solar2], 999)).toEqual([]);
   });
 });
 

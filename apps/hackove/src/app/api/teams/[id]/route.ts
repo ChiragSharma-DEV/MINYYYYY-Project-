@@ -5,7 +5,7 @@ import { db, team, teamMember } from "@/lib/db";
 import { submissionsAreOpen } from "@/lib/phase";
 import { audit } from "@/lib/server/audit";
 import { canManage, findEvent } from "@/lib/server/events";
-import { forbidden, handle, notFound, readBody } from "@/lib/server/http";
+import { forbidden, handle, notFound, parseId, readBody } from "@/lib/server/http";
 import { requireUser, resolveIdentity } from "@/lib/server/identity";
 import { findTeam, inviteUrl, teamMembers, teamProject } from "@/lib/server/teams";
 
@@ -18,10 +18,11 @@ type P = { id: string };
  * DELETE /api/teams/:id — disband (owner, while submissions are open, no project).
  */
 
-async function context(teamId: string, userId: string | null) {
+async function context(rawTeamId: string, userId: number | null) {
+  const teamId = parseId(rawTeamId, "team id");
   const t = await findTeam(teamId);
   if (!t) throw notFound("Team not found");
-  const e = await findEvent(t.eventId);
+  const e = await findEvent(String(t.eventId));
   if (!e) throw notFound("Team not found");
   const [m] = userId
     ? await db

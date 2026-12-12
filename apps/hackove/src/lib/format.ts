@@ -73,9 +73,10 @@ export function pluralize(n: number, one: string, many = `${one}s`) {
   return `${formatNumber(n)} ${n === 1 ? one : many}`;
 }
 
-/** Stable 0–360 hue from any string, for project/team covers. */
-export function hueOf(seed: string) {
+/** Stable 0–360 hue from any string or numeric id, for project/team covers. */
+export function hueOf(seed: string | number) {
+  const s = String(seed);
   let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
   return h;
 }

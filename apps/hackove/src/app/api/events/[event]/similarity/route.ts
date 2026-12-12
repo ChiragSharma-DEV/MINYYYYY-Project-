@@ -34,7 +34,7 @@ export const GET = handle<{ event: string }>(async (req, { event: ref }) => {
     .leftJoin(team, eq(team.id, project.teamId))
     .where(and(eq(project.eventId, e.id), eq(project.status, "submitted")));
   const byId = new Map(rows.map((r) => [r.id, r]));
-  const pick = (pid: string) => {
+  const pick = (pid: number) => {
     const r = byId.get(pid);
     return (
       r && {

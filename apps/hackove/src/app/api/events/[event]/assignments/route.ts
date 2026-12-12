@@ -3,7 +3,6 @@ import { z } from "zod";
 
 import { balanced, batched, coverage } from "@/lib/assignment";
 import { assignment, db, project, score, user as userTable } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
 import { loadManagedEvent } from "@/lib/server/events";
 import { handle, readBody } from "@/lib/server/http";
@@ -89,7 +88,7 @@ export const POST = handle<P>(async (req, { event: ref }) => {
   if (pairs.length) {
     const res = await db
       .insert(assignment)
-      .values(pairs.map((p) => ({ id: id.assignment(), eventId: e.id, ...p })))
+      .values(pairs.map((p) => ({ eventId: e.id, ...p })))
       .onConflictDoNothing();
     inserted = res.rowCount ?? 0;
   }

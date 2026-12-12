@@ -2,7 +2,6 @@ import { and, asc, eq, notInArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { db, track } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
 import { loadEvent, loadManagedEvent } from "@/lib/server/events";
 import { handle, readBody } from "@/lib/server/http";
@@ -17,7 +16,7 @@ type P = { event: string };
  *     created, and tracks left out are deleted (their projects become untracked).
  */
 
-const list = (eventId: string) =>
+const list = (eventId: number) =>
   db.select().from(track).where(eq(track.eventId, eventId)).orderBy(asc(track.position));
 
 export const GET = handle<P>(async (req, { event: ref }) => {
@@ -29,7 +28,7 @@ const body = z.object({
   tracks: z
     .array(
       z.object({
-        id: z.string().optional(),
+        id: z.coerce.number().int().positive().optional(),
         name: z.string().trim().min(1).max(60),
         description: z.string().trim().max(400).nullish(),
       })
@@ -47,7 +46,7 @@ export const PUT = handle<P>(async (req, { event: ref }) => {
     const existingIds = new Set(existing.map((t) => t.id));
     const keep = tracks
       .map((t) => t.id)
-      .filter((x): x is string => Boolean(x && existingIds.has(x)));
+      .filter((x): x is number => typeof x === "number" && existingIds.has(x));
     await tx
       .delete(track)
       .where(and(eq(track.eventId, e.id), keep.length ? notInArray(track.id, keep) : undefined));
@@ -56,7 +55,7 @@ export const PUT = handle<P>(async (req, { event: ref }) => {
       if (t.id && existingIds.has(t.id)) {
         await tx.update(track).set(values).where(eq(track.id, t.id));
       } else {
-        await tx.insert(track).values({ id: id.track(), eventId: e.id, ...values });
+        await tx.insert(track).values({ eventId: e.id, ...values });
       }
     }
   });

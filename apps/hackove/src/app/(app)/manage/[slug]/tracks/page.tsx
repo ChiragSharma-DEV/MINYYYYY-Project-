@@ -51,7 +51,7 @@ import type { Json, Prize, Track } from "@/lib/types";
 
 interface TrackRow {
   key: string;
-  id?: string;
+  id?: number;
   name: string;
   description: string;
 }
@@ -70,12 +70,17 @@ let seq = 0;
 const newKey = () => `new-${++seq}`;
 
 const toTrackRows = (tracks: Json<Track>[]): TrackRow[] =>
-  tracks.map((t) => ({ key: t.id, id: t.id, name: t.name, description: t.description ?? "" }));
+  tracks.map((t) => ({
+    key: String(t.id),
+    id: t.id,
+    name: t.name,
+    description: t.description ?? "",
+  }));
 const toPrizeRows = (prizes: Json<Prize>[]): PrizeRow[] =>
   prizes.map((p) => ({
-    key: p.id,
+    key: String(p.id),
     kind: p.kind as Kind,
-    trackId: p.trackId,
+    trackId: p.trackId !== null ? String(p.trackId) : null,
     name: p.name,
     amount: p.amount ?? "",
     rank: p.rank,
@@ -286,14 +291,14 @@ function PrizesEditor({ slug, detail }: { slug: string; detail: EventDetail }) {
   const invalid = rows.some(
     (r) => !r.name.trim() || (r.kind === "track" && !r.trackId) || !(r.rank >= 1 && r.rank <= 50)
   );
-  const trackItems = Object.fromEntries(detail.tracks.map((t) => [t.id, t.name]));
+  const trackItems = Object.fromEntries(detail.tracks.map((t) => [String(t.id), t.name]));
 
   const save = useMutation({
     mutationFn: () =>
       api.put<{ prizes: Json<Prize>[] }>(`/api/events/${slug}/prizes`, {
         prizes: rows.map((r) => ({
           kind: r.kind,
-          trackId: r.kind === "track" ? r.trackId : null,
+          trackId: r.kind === "track" && r.trackId ? Number(r.trackId) : null,
           name: r.name.trim(),
           amount: r.amount.trim() || null,
           rank: r.rank,
@@ -356,7 +361,10 @@ function PrizesEditor({ slug, detail }: { slug: string; detail: EventDetail }) {
                       v &&
                       update(r.key, {
                         kind: v as Kind,
-                        trackId: v === "track" ? (r.trackId ?? detail.tracks[0]?.id ?? null) : null,
+                        trackId:
+                          v === "track"
+                            ? (r.trackId ?? (detail.tracks[0] ? String(detail.tracks[0].id) : null))
+                            : null,
                       })
                     }
                   >
@@ -390,7 +398,7 @@ function PrizesEditor({ slug, detail }: { slug: string; detail: EventDetail }) {
                       </SelectTrigger>
                       <SelectContent>
                         {detail.tracks.map((t) => (
-                          <SelectItem key={t.id} value={t.id}>
+                          <SelectItem key={t.id} value={String(t.id)}>
                             {t.name}
                           </SelectItem>
                         ))}

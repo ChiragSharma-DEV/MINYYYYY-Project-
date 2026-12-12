@@ -22,7 +22,7 @@ import { dispatch } from "@/lib/server/webhooks";
 async function byToken(token: string) {
   const [t] = await db.select().from(team).where(eq(team.inviteToken, token)).limit(1);
   if (!t) throw notFound("This invite link is invalid or has been reset");
-  const e = await findEvent(t.eventId);
+  const e = await findEvent(String(t.eventId));
   if (!e) throw notFound("This invite link is invalid or has been reset");
   return { t, e };
 }

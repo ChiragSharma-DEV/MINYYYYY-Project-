@@ -1,11 +1,12 @@
 import { and, eq } from "drizzle-orm";
 
 import { db, project, track } from "@/lib/db";
-import { handle, notFound } from "@/lib/server/http";
+import { handle, notFound, parseId } from "@/lib/server/http";
 import { nearest } from "@/lib/similarity";
 
 /** GET /api/projects/:id/similar — the submissions most like this one (public). */
-export const GET = handle<{ id: string }>(async (_req, { id: projectId }) => {
+export const GET = handle<{ id: string }>(async (_req, { id: rawId }) => {
+  const projectId = parseId(rawId, "project id");
   const [p] = await db
     .select({ eventId: project.eventId, status: project.status })
     .from(project)

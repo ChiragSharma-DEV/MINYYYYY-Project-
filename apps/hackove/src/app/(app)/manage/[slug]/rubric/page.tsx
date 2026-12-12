@@ -58,7 +58,7 @@ interface Row {
 
 const toRows = (criteria: Json<RubricCriterion>[]): Row[] =>
   criteria.map((c) => ({
-    uid: c.id,
+    uid: String(c.id),
     key: c.key,
     label: c.label,
     description: c.description ?? "",

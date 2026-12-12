@@ -5,7 +5,7 @@ import { assignment, db, eventJudge, project, team, teamMember } from "@/lib/db"
 
 /** Data loaders for the assignment planner. */
 
-export async function panelForPlanning(eventId: string): Promise<AssignableJudge[]> {
+export async function panelForPlanning(eventId: number): Promise<AssignableJudge[]> {
   const [panel, memberships] = await Promise.all([
     db.select().from(eventJudge).where(eq(eventJudge.eventId, eventId)),
     // Which projects each person helped make — their conflicts of interest.
@@ -16,7 +16,7 @@ export async function panelForPlanning(eventId: string): Promise<AssignableJudge
       .innerJoin(project, eq(project.teamId, team.id))
       .where(eq(team.eventId, eventId)),
   ]);
-  const conflicts = new Map<string, Set<string>>();
+  const conflicts = new Map<number, Set<number>>();
   for (const m of memberships)
     conflicts.set(m.userId, (conflicts.get(m.userId) ?? new Set()).add(m.projectId));
   return panel.map((j) => ({
@@ -26,14 +26,14 @@ export async function panelForPlanning(eventId: string): Promise<AssignableJudge
   }));
 }
 
-export function submittedProjects(eventId: string) {
+export function submittedProjects(eventId: number) {
   return db
     .select({ id: project.id, trackId: project.trackId })
     .from(project)
     .where(and(eq(project.eventId, eventId), eq(project.status, "submitted")));
 }
 
-export function existingAssignments(eventId: string) {
+export function existingAssignments(eventId: number) {
   return db
     .select({ judgeId: assignment.judgeId, projectId: assignment.projectId })
     .from(assignment)

@@ -9,8 +9,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <ViewerProvider viewer={viewer}>
       <div className="flex min-h-svh flex-col">
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex flex-1 flex-col">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          {children}
+        </main>
         <SiteFooter />
       </div>
     </ViewerProvider>

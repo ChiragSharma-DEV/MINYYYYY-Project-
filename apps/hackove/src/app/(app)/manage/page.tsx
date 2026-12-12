@@ -65,7 +65,7 @@ type Overview = Json<Awaited<ReturnType<typeof overviewFor>>>;
 type AllEvents = { events: (Json<Event> & { projectCount: number; participantCount: number })[] };
 
 interface Row {
-  id: string;
+  id: number;
   slug: string;
   name: string;
   hue: number;

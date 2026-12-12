@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db, voter } from "@/lib/db";
-import { id, secretToken } from "@/lib/ids";
+import { secretToken } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
 import { loadEvent } from "@/lib/server/events";
 import { badRequest, clientIp, forbidden, handle, readBody } from "@/lib/server/http";
@@ -57,7 +57,7 @@ export const POST = handle<P>(async (req, { event: ref }) => {
     const fresh = String(randomInt(0, 1_000_000)).padStart(6, "0");
     await db
       .insert(voter)
-      .values({ id: id.voter(), eventId: e.id, email, codeHash: hashToken(fresh) })
+      .values({ eventId: e.id, email, codeHash: hashToken(fresh) })
       .onConflictDoUpdate({
         target: [voter.eventId, voter.email],
         set: { codeHash: hashToken(fresh), attempts: 0, createdAt: new Date() },

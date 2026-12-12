@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db, team, teamMember } from "@/lib/db";
 import { secretToken } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
-import { forbidden, handle } from "@/lib/server/http";
+import { forbidden, handle, parseId } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/identity";
 import { inviteUrl } from "@/lib/server/teams";
 
@@ -11,8 +11,9 @@ import { inviteUrl } from "@/lib/server/teams";
  * POST /api/teams/:id/invite — reset the invite link (owner). The old link
  * stops working immediately; use it when a link leaked.
  */
-export const POST = handle<{ id: string }>(async (req, { id: teamId }) => {
+export const POST = handle<{ id: string }>(async (req, { id: rawTeamId }) => {
   const me = await requireUser(req);
+  const teamId = parseId(rawTeamId, "team id");
   const [m] = await db
     .select({ role: teamMember.role, eventId: team.eventId })
     .from(teamMember)

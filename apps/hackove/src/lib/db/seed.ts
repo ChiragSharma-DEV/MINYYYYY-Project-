@@ -34,7 +34,7 @@ import {
   track,
   user as userTable,
 } from "@/lib/db";
-import { id, secretToken } from "@/lib/ids";
+import { secretToken } from "@/lib/ids";
 import { docToText } from "@/lib/rich-text";
 import { auth } from "@/lib/server/auth";
 import { type Bundle, importBundle } from "@/lib/server/bundle";
@@ -74,6 +74,7 @@ async function createUser(o: {
   const res = await auth.api.signUpEmail({
     body: { email: o.email, name: o.name, password: o.password },
   });
+  const userId = Number(res.user.id);
   await db
     .update(userTable)
     .set({
@@ -89,14 +90,13 @@ async function createUser(o: {
       awardsCount: o.awardsCount ?? 0,
       emailVerified: true,
     })
-    .where(eq(userTable.id, res.user.id));
-  return res.user.id;
+    .where(eq(userTable.id, userId));
+  return userId;
 }
 
-async function mintToken(userId: string, label: string) {
+async function mintToken(userId: number, label: string) {
   const token = `jz_${secretToken(40)}`;
   await db.insert(apiToken).values({
-    id: id.apiToken(),
     userId,
     label,
     tokenHash: hashToken(token),
@@ -275,7 +275,9 @@ async function main() {
 
   // judge_a and judge_b sit on the fixture panel with real, disjoint work, so the
   // cross-judge isolation check has something to protect.
-  const fxProjects = fx.projects.map((x) => x.id);
+  const fxProjects = fx.projects
+    .map((x) => fixture.projectMap?.[x.id])
+    .filter((x): x is number => typeof x === "number");
   for (const [judgeId, projects, marks] of [
     [judgeAId, fxProjects.slice(0, 3), { functionality: 4, quality: 4, innovation: 3 }],
     [judgeBId, fxProjects.slice(3, 6), { functionality: 3, quality: 5, innovation: 4 }],
@@ -284,12 +286,11 @@ async function main() {
     for (const projectId of projects) {
       await db
         .insert(assignment)
-        .values({ id: id.assignment(), eventId: fixture.eventId, judgeId, projectId })
+        .values({ eventId: fixture.eventId, judgeId, projectId })
         .onConflictDoNothing();
       await db
         .insert(score)
         .values({
-          id: id.score(),
           eventId: fixture.eventId,
           judgeId,
           projectId,
@@ -299,80 +300,87 @@ async function main() {
         .onConflictDoNothing();
     }
     // One unscored assignment each, so the judge console has work to do.
-    await db
-      .insert(assignment)
-      .values({
-        id: id.assignment(),
-        eventId: fixture.eventId,
-        judgeId,
-        projectId: fxProjects[judgeId === judgeAId ? 10 : 11] as string,
-      })
-      .onConflictDoNothing();
+    const extraProjectId = fxProjects[judgeId === judgeAId ? 10 : 11];
+    if (extraProjectId !== undefined) {
+      await db
+        .insert(assignment)
+        .values({
+          eventId: fixture.eventId,
+          judgeId,
+          projectId: extraProjectId,
+        })
+        .onConflictDoNothing();
+    }
   }
 
   // ---- 3. A live sandbox event -----------------------------------------
-  const sandboxId = id.event();
-  await db.insert(event).values({
-    id: sandboxId,
-    slug: "open-build-2026",
-    name: "Open Build 2026",
-    tagline: "A live sandbox event — submissions are open. Try the whole lifecycle.",
-    description:
-      "Form a team, write up your project, submit it, and watch judging and voting happen.",
-    content: doc(
-      h(2, "About"),
-      p(
-        "Open Build is a sandbox event seeded so you can try every part of Hackove without editing any dates: form a team, write your project up in the editor, submit it, then switch accounts to judge it."
+  const [sandboxEvent] = await db
+    .insert(event)
+    .values({
+      slug: "open-build-2026",
+      name: "Open Build 2026",
+      tagline: "A live sandbox event — submissions are open. Try the whole lifecycle.",
+      description:
+        "Form a team, write up your project, submit it, and watch judging and voting happen.",
+      content: doc(
+        h(2, "About"),
+        p(
+          "Open Build is a sandbox event seeded so you can try every part of Hackove without editing any dates: form a team, write your project up in the editor, submit it, then switch accounts to judge it."
+        ),
+        h(2, "What to build"),
+        ul(
+          "Tools that make open-source maintainers' lives easier",
+          "Anything that runs offline, on one machine",
+          "Something you would still use next month"
+        ),
+        h(2, "Schedule"),
+        p(
+          "Submissions close ten days after the seed ran. Judging runs for four days after that, then community voting opens."
+        )
       ),
-      h(2, "What to build"),
-      ul(
-        "Tools that make open-source maintainers' lives easier",
-        "Anything that runs offline, on one machine",
-        "Something you would still use next month"
+      rules: doc(
+        ul(
+          "Teams of one to four people.",
+          "All code written during the event window. Libraries and AI tools are fine.",
+          "One project per team. You can edit it until the deadline.",
+          "Judges never review a project from their own team."
+        )
       ),
-      h(2, "Schedule"),
-      p(
-        "Submissions close ten days after the seed ran. Judging runs for four days after that, then community voting opens."
-      )
-    ),
-    rules: doc(
-      ul(
-        "Teams of one to four people.",
-        "All code written during the event window. Libraries and AI tools are fine.",
-        "One project per team. You can edit it until the deadline.",
-        "Judges never review a project from their own team."
-      )
-    ),
-    mode: "hybrid",
-    location: "Online + Berlin",
-    hue: 160,
-    visibility: "published",
-    isFixture: true,
-    submissionsOpen: new Date(now - 2 * DAY),
-    submissionsClose: new Date(now + 10 * DAY),
-    judgingClose: new Date(now + 14 * DAY),
-    votingOpen: new Date(now + 10 * DAY),
-    votingClose: new Date(now + 14 * DAY),
-    votingAccess: "open",
-    voteBudget: 25,
-    createdBy: organizerId,
-  });
+      mode: "hybrid",
+      location: "Online + Berlin",
+      hue: 160,
+      visibility: "published",
+      isFixture: true,
+      submissionsOpen: new Date(now - 2 * DAY),
+      submissionsClose: new Date(now + 10 * DAY),
+      judgingClose: new Date(now + 14 * DAY),
+      votingOpen: new Date(now + 10 * DAY),
+      votingClose: new Date(now + 14 * DAY),
+      votingAccess: "open",
+      voteBudget: 25,
+      createdBy: organizerId,
+    })
+    .returning({ id: event.id });
+  if (!sandboxEvent) throw new Error("Failed to insert sandbox event");
+  const sandboxId = sandboxEvent.id;
   const tracks = [
     ["Developer tools", "Make building software better."],
     ["Climate & energy", "Measure, reduce, adapt."],
     ["Civic tech", "Tools for communities and public services."],
     ["Open track", "Anything else you are excited about."],
   ] as const;
-  const trackIds = tracks.map(() => id.track());
-  await db.insert(track).values(
-    tracks.map(([name, description], position) => ({
-      id: trackIds[position] as string,
-      eventId: sandboxId,
-      name,
-      description,
-      position,
-    }))
-  );
+  const insertedTracks = await db
+    .insert(track)
+    .values(
+      tracks.map(([name, description], position) => ({
+        eventId: sandboxId,
+        name,
+        description,
+        position,
+      }))
+    )
+    .returning({ id: track.id });
+  const trackIds = insertedTracks.map((t) => t.id);
   await db.insert(rubricCriterion).values(
     [
       {
@@ -399,11 +407,10 @@ async function main() {
         description: "Is it clearly explained and demoed?",
         weight: 0.15,
       },
-    ].map((c, position) => ({ ...c, id: id.criterion(), eventId: sandboxId, position }))
+    ].map((c, position) => ({ ...c, eventId: sandboxId, position }))
   );
   await db.insert(prize).values([
     {
-      id: id.prize(),
       eventId: sandboxId,
       kind: "overall",
       name: "Best overall",
@@ -411,7 +418,6 @@ async function main() {
       rank: 1,
     },
     {
-      id: id.prize(),
       eventId: sandboxId,
       kind: "overall",
       name: "Runner-up",
@@ -419,16 +425,14 @@ async function main() {
       rank: 2,
     },
     {
-      id: id.prize(),
       eventId: sandboxId,
       kind: "track",
-      trackId: trackIds[0],
+      trackId: trackIds[0] ?? null,
       name: "Best developer tool",
       amount: "$250",
       rank: 1,
     },
     {
-      id: id.prize(),
       eventId: sandboxId,
       kind: "community",
       name: "People's choice",
@@ -440,15 +444,18 @@ async function main() {
     await db.insert(eventJudge).values({ eventId: sandboxId, userId: judgeId, trackIds: [] });
   }
   // The participant has a team and a draft, to show the editor on first login.
-  const teamId = id.team();
-  await db.insert(team).values({
-    id: teamId,
-    eventId: sandboxId,
-    name: "Night Owls",
-    description: "Two devs and a designer who work best after midnight.",
-    lookingForMembers: true,
-    inviteToken: secretToken(24),
-  });
+  const [insertedTeam] = await db
+    .insert(team)
+    .values({
+      eventId: sandboxId,
+      name: "Night Owls",
+      description: "Two devs and a designer who work best after midnight.",
+      lookingForMembers: true,
+      inviteToken: secretToken(24),
+    })
+    .returning({ id: team.id });
+  if (!insertedTeam) throw new Error("Failed to insert sandbox team");
+  const teamId = insertedTeam.id;
   await db.insert(teamMember).values({ teamId, userId: participantId, role: "owner" });
   await db.insert(registration).values({ eventId: sandboxId, userId: participantId });
   const draft = doc(
@@ -466,10 +473,9 @@ async function main() {
     }
   );
   await db.insert(project).values({
-    id: id.project(),
     eventId: sandboxId,
     teamId,
-    trackId: trackIds[0],
+    trackId: trackIds[0] ?? null,
     title: "Issue Radar",
     tagline: "Finds the duplicate before you do.",
     content: draft,

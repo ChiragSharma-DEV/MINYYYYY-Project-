@@ -4,7 +4,6 @@ import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { assignment, db, event, eventJudge, project, rubricCriterion, score } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { rawScore } from "@/lib/scoring";
 import { audit } from "@/lib/server/audit";
 import { findEvent } from "@/lib/server/events";
@@ -44,7 +43,7 @@ export const GET = handle(async (req: NextRequest) => {
 
   const url = new URL(req.url);
   const requested = url.searchParams.get("judge");
-  if (requested && requested !== me.userId && requested !== me.username) {
+  if (requested && requested !== String(me.userId) && requested !== me.username) {
     await audit({
       actor: me,
       action: "judge.scores.denied",
@@ -102,7 +101,7 @@ export const GET = handle(async (req: NextRequest) => {
 });
 
 const body = z.object({
-  projectId: z.string().min(1),
+  projectId: z.coerce.number().int().positive(),
   criteria: z.record(z.string(), z.number().int().min(1).max(5)),
   comment: z.string().trim().max(4000).nullish(),
 });
@@ -137,7 +136,6 @@ export const POST = handle(async (req: NextRequest) => {
   await db
     .insert(score)
     .values({
-      id: id.score(),
       eventId: e.id,
       judgeId: me.userId,
       projectId: b.projectId,

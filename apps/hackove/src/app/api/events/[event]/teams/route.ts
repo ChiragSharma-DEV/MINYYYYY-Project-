@@ -2,7 +2,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db, project, team, teamMember, user as userTable } from "@/lib/db";
-import { id, secretToken } from "@/lib/ids";
+import { secretToken } from "@/lib/ids";
 import { submissionsAreOpen } from "@/lib/phase";
 import { audit } from "@/lib/server/audit";
 import { loadEvent, register, teamOf } from "@/lib/server/events";
@@ -32,7 +32,7 @@ export const GET = handle<P>(async (req, { event: ref }) => {
         lookingForMembers: team.lookingForMembers,
         createdAt: team.createdAt,
         projectId: sql<
-          string | null
+          number | null
         >`(select ${project.id} from ${project} where ${project.teamId} = ${team.id} and ${project.status} = 'submitted' limit 1)`,
       })
       .from(team)
@@ -52,7 +52,7 @@ export const GET = handle<P>(async (req, { event: ref }) => {
       .innerJoin(userTable, eq(userTable.id, teamMember.userId))
       .where(eq(team.eventId, e.id)),
   ]);
-  const byTeam = new Map<string, typeof members>();
+  const byTeam = new Map<number, typeof members>();
   for (const m of members) byTeam.set(m.teamId, [...(byTeam.get(m.teamId) ?? []), m]);
   return {
     maxTeamSize: e.maxTeamSize,
@@ -73,18 +73,21 @@ export const POST = handle<P>(async (req, { event: ref }) => {
   if (await teamOf(e.id, me.userId)) throw conflict("You are already on a team for this event");
   const b = await readBody(req, body);
 
-  const teamId = id.team();
   const token = secretToken(24);
-  await db.transaction(async (tx) => {
-    await tx.insert(team).values({
-      id: teamId,
-      eventId: e.id,
-      name: b.name,
-      description: b.description ?? null,
-      lookingForMembers: b.lookingForMembers,
-      inviteToken: token,
-    });
-    await tx.insert(teamMember).values({ teamId, userId: me.userId, role: "owner" });
+  const teamId = await db.transaction(async (tx) => {
+    const [inserted] = await tx
+      .insert(team)
+      .values({
+        eventId: e.id,
+        name: b.name,
+        description: b.description ?? null,
+        lookingForMembers: b.lookingForMembers,
+        inviteToken: token,
+      })
+      .returning({ id: team.id });
+    if (!inserted) throw new Error("Failed to insert team");
+    await tx.insert(teamMember).values({ teamId: inserted.id, userId: me.userId, role: "owner" });
+    return inserted.id;
   });
   await register(e.id, me.userId);
 

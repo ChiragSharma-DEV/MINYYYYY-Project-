@@ -58,7 +58,7 @@ export async function buildDataset(
         .where(eq(registration.eventId, e.id))
         .orderBy(asc(userTable.name));
       // A user can be on teams in other events; keep only this event's team (or none).
-      const seen = new Map<string, (typeof rows)[number]>();
+      const seen = new Map<number, (typeof rows)[number]>();
       for (const r of rows) if (!seen.has(r.id) || r.teamName) seen.set(r.id, r);
       return {
         headers: ["user_id", "name", "email", "username", "registered_at", "team"],

@@ -2,9 +2,8 @@ import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { comment, db, project, user as userTable } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
-import { created, handle, notFound, readBody } from "@/lib/server/http";
+import { created, handle, notFound, parseId, readBody } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/identity";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { dispatch } from "@/lib/server/webhooks";
@@ -17,7 +16,7 @@ type P = { id: string };
  *      every comment has an accountable author; 10 per minute per user.
  */
 
-async function submittedProject(projectId: string) {
+async function submittedProject(projectId: number) {
   const [p] = await db
     .select({ id: project.id, eventId: project.eventId, status: project.status })
     .from(project)
@@ -27,7 +26,8 @@ async function submittedProject(projectId: string) {
   return p;
 }
 
-export const GET = handle<P>(async (_req, { id: projectId }) => {
+export const GET = handle<P>(async (_req, { id: rawId }) => {
+  const projectId = parseId(rawId, "project id");
   await submittedProject(projectId);
   const comments = await db
     .select({
@@ -48,21 +48,25 @@ export const GET = handle<P>(async (_req, { id: projectId }) => {
 
 const body = z.object({ body: z.string().trim().min(1, "Write something first").max(2000) });
 
-export const POST = handle<P>(async (req, { id: projectId }) => {
+export const POST = handle<P>(async (req, { id: rawId }) => {
   const me = await requireUser(req);
   enforceRateLimit(`comment:${me.userId}`, 10, 60_000);
+  const projectId = parseId(rawId, "project id");
   const p = await submittedProject(projectId);
   const { body: text } = await readBody(req, body);
 
-  const commentId = id.comment();
-  await db.insert(comment).values({
-    id: commentId,
-    eventId: p.eventId,
-    projectId,
-    authorId: me.userId,
-    authorName: me.name,
-    body: text,
-  });
+  const [inserted] = await db
+    .insert(comment)
+    .values({
+      eventId: p.eventId,
+      projectId,
+      authorId: me.userId,
+      authorName: me.name,
+      body: text,
+    })
+    .returning({ id: comment.id });
+  if (!inserted) throw new Error("Failed to insert comment");
+  const commentId = inserted.id;
   await audit({ eventId: p.eventId, actor: me, action: "comment.posted", target: projectId, req });
   dispatch("comment.posted", { projectId, commentId }, p.eventId);
   return created({ id: commentId });

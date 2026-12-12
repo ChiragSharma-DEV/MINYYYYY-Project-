@@ -95,6 +95,12 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24,
   },
 
+  advanced: {
+    database: {
+      generateId: "serial",
+    },
+  },
+
   rateLimit: {
     enabled: true,
     window: 60,

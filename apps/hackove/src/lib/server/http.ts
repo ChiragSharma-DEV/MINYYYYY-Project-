@@ -73,6 +73,14 @@ export function created(data: unknown) {
   return NextResponse.json(data, { status: 201 });
 }
 
+/** Parse a positive integer ID from a URL param or query string. */
+export function parseId(raw: string | number, label = "id"): number {
+  const n =
+    typeof raw === "number" ? raw : /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : Number.NaN;
+  if (!Number.isSafeInteger(n) || n <= 0) throw badRequest(`Invalid ${label}`);
+  return n;
+}
+
 /** Best-effort client IP from proxy headers. */
 export function clientIp(req: Request): string {
   const xff = req.headers.get("x-forwarded-for");

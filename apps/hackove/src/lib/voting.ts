@@ -21,19 +21,19 @@ export function creditsSpent(allocations: { votes: number }[]): number {
 }
 
 export interface VoteRow {
-  projectId: string;
+  projectId: number;
   voterKey: string;
   votes: number;
 }
 
 export interface VoteTally {
-  projectId: string;
+  projectId: number;
   voters: number;
   votes: number;
 }
 
 export function tally(rows: VoteRow[]): VoteTally[] {
-  const byProject = new Map<string, VoteTally>();
+  const byProject = new Map<number, VoteTally>();
   for (const r of rows) {
     const agg = byProject.get(r.projectId) ?? { projectId: r.projectId, voters: 0, votes: 0 };
     agg.voters += 1;

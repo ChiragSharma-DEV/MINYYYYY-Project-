@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Card, CardContent } from "@Hackove/ui/components/ui/card";
 import { cn } from "@Hackove/ui/lib/utils";
 
@@ -39,16 +41,18 @@ export function StatCard({
   value,
   hint,
   icon: Icon,
+  href,
   className,
 }: {
   label: string;
   value: React.ReactNode;
   hint?: React.ReactNode;
   icon?: React.ComponentType<{ className?: string }>;
+  href?: string;
   className?: string;
 }) {
-  return (
-    <Card className={cn("gap-0 py-4", className)}>
+  const card = (
+    <Card className={cn("gap-0 py-4", href && "card-interactive", className)}>
       <CardContent className="flex flex-col gap-1 px-4">
         <div className="text-muted-foreground flex items-center justify-between text-xs font-medium tracking-wide uppercase">
           {label}
@@ -59,6 +63,19 @@ export function StatCard({
       </CardContent>
     </Card>
   );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
+        {card}
+      </Link>
+    );
+  }
+
+  return card;
 }
 
 export function Section({

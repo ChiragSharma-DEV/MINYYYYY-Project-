@@ -53,8 +53,8 @@ function stddev(xs: number[], mu: number): number {
 }
 
 export interface ScoreRow {
-  judgeId: string;
-  projectId: string;
+  judgeId: number;
+  projectId: number;
   raw: number;
 }
 
@@ -82,14 +82,14 @@ export function normalizeScores(rows: ScoreRow[]): NormalizedRow[] {
   const globalMean = mean(rows.map((r) => r.raw));
 
   // Group by judge to get each judge's own mean and spread.
-  const byJudge = new Map<string, ScoreRow[]>();
+  const byJudge = new Map<number, ScoreRow[]>();
   for (const r of rows) {
     const list = byJudge.get(r.judgeId) ?? [];
     list.push(r);
     byJudge.set(r.judgeId, list);
   }
 
-  const judgeStats = new Map<string, { mu: number; sd: number }>();
+  const judgeStats = new Map<number, { mu: number; sd: number }>();
   for (const [judgeId, list] of byJudge) {
     const mu = mean(list.map((r) => r.raw));
     const sd = stddev(
@@ -121,7 +121,7 @@ function clamp(x: number, lo: number, hi: number): number {
  */
 export function judgeStats(rows: ScoreRow[]) {
   const globalMean = mean(rows.map((r) => r.raw));
-  const byJudge = new Map<string, number[]>();
+  const byJudge = new Map<number, number[]>();
   for (const r of rows) byJudge.set(r.judgeId, [...(byJudge.get(r.judgeId) ?? []), r.raw]);
   return [...byJudge.entries()]
     .map(([judgeId, xs]) => {

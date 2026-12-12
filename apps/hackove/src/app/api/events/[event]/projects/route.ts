@@ -1,12 +1,11 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 
 import { comment, db, project, team, track } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { submissionsAreOpen } from "@/lib/phase";
 import { docToText } from "@/lib/rich-text";
 import { audit } from "@/lib/server/audit";
 import { loadEvent, teamOf } from "@/lib/server/events";
-import { conflict, created, forbidden, handle, readBody } from "@/lib/server/http";
+import { conflict, created, forbidden, handle, parseId, readBody } from "@/lib/server/http";
 import { requireUser, resolveIdentity } from "@/lib/server/identity";
 import { projectInput } from "@/lib/server/schemas";
 import { dispatch } from "@/lib/server/webhooks";
@@ -31,7 +30,7 @@ export const GET = handle<P>(async (req, { event: ref }) => {
   const sort = url.searchParams.get("sort");
 
   const filters = [eq(project.eventId, e.id), eq(project.status, "submitted")];
-  if (trackId) filters.push(eq(project.trackId, trackId));
+  if (trackId) filters.push(eq(project.trackId, parseId(trackId, "track id")));
   if (tag) filters.push(sql`${project.techTags} ? ${tag}`);
   if (q) {
     const like = `%${q}%`;
@@ -93,24 +92,27 @@ export const POST = handle<P>(async (req, { event: ref }) => {
   const b = await readBody(req, projectInput);
   const submit = b.submit === true;
 
-  const projectId = id.project();
-  await db.insert(project).values({
-    id: projectId,
-    eventId: e.id,
-    teamId: myTeam.id,
-    trackId: b.trackId ?? null,
-    title: b.title,
-    tagline: b.tagline ?? null,
-    content: b.content ?? null,
-    description: docToText(b.content),
-    thumbnailUrl: b.thumbnailUrl,
-    videoUrl: b.videoUrl,
-    repoUrl: b.repoUrl,
-    liveUrl: b.liveUrl,
-    techTags: b.techTags ?? [],
-    status: submit ? "submitted" : "draft",
-    submittedAt: submit ? new Date() : null,
-  });
+  const [inserted] = await db
+    .insert(project)
+    .values({
+      eventId: e.id,
+      teamId: myTeam.id,
+      trackId: b.trackId ?? null,
+      title: b.title,
+      tagline: b.tagline ?? null,
+      content: b.content ?? null,
+      description: docToText(b.content),
+      thumbnailUrl: b.thumbnailUrl,
+      videoUrl: b.videoUrl,
+      repoUrl: b.repoUrl,
+      liveUrl: b.liveUrl,
+      techTags: b.techTags ?? [],
+      status: submit ? "submitted" : "draft",
+      submittedAt: submit ? new Date() : null,
+    })
+    .returning({ id: project.id });
+  if (!inserted) throw new Error("Failed to insert project");
+  const projectId = inserted.id;
 
   await audit({
     eventId: e.id,

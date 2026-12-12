@@ -11,24 +11,25 @@
  * Returns null when the judge has compared every pair of their projects.
  */
 export function nextPair(
-  projectIds: string[],
-  judgeHistory: { winnerId: string; loserId: string }[],
-  strengths: Map<string, number>
-): [string, string] | null {
-  const seen = new Set(judgeHistory.map((c) => [c.winnerId, c.loserId].sort().join("|")));
-  const exposure = new Map<string, number>();
+  projectIds: number[],
+  judgeHistory: { winnerId: number; loserId: number }[],
+  strengths: Map<number, number>
+): [number, number] | null {
+  const pairKey = (a: number, b: number) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  const seen = new Set(judgeHistory.map((c) => pairKey(c.winnerId, c.loserId)));
+  const exposure = new Map<number, number>();
   for (const c of judgeHistory) {
     exposure.set(c.winnerId, (exposure.get(c.winnerId) ?? 0) + 1);
     exposure.set(c.loserId, (exposure.get(c.loserId) ?? 0) + 1);
   }
 
-  let best: [string, string] | null = null;
+  let best: [number, number] | null = null;
   let bestCost = Number.POSITIVE_INFINITY;
   for (let i = 0; i < projectIds.length; i++) {
     for (let j = i + 1; j < projectIds.length; j++) {
-      const a = projectIds[i] as string;
-      const b = projectIds[j] as string;
-      if (seen.has([a, b].sort().join("|"))) continue;
+      const a = projectIds[i] as number;
+      const b = projectIds[j] as number;
+      if (seen.has(pairKey(a, b))) continue;
       const gap = Math.abs(Math.log(strengths.get(a) ?? 1) - Math.log(strengths.get(b) ?? 1));
       const cost = ((exposure.get(a) ?? 0) + (exposure.get(b) ?? 0)) * 10 + gap;
       if (cost < bestCost) {

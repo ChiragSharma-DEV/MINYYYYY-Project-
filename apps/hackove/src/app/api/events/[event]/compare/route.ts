@@ -2,7 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { db, pairwiseVote, project, team, track } from "@/lib/db";
 import { canManage, loadEvent } from "@/lib/server/events";
-import { badRequest, handle } from "@/lib/server/http";
+import { badRequest, handle, parseId } from "@/lib/server/http";
 import { resolveIdentity } from "@/lib/server/identity";
 import { computeResults } from "@/lib/server/results";
 import { buildVectors, cosine, nearest } from "@/lib/similarity";
@@ -24,7 +24,8 @@ export const GET = handle<{ event: string }>(async (req, { event: ref }) => {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
-    .slice(0, 4);
+    .slice(0, 4)
+    .map((s) => parseId(s, "project id"));
   if (requested.length === 0) throw badRequest("Pass ?ids= with one to four project ids");
 
   const all = await db
@@ -52,7 +53,7 @@ export const GET = handle<{ event: string }>(async (req, { event: ref }) => {
   let ids = requested.filter((pid) => all.some((p) => p.id === pid));
   const auto = ids.length === 1;
   if (auto) {
-    const anchor = ids[0] as string;
+    const anchor = ids[0] as number;
     const picks = new Set([anchor]);
     for (const n of nearest(all, anchor, 2)) picks.add(n.id);
     const rank = resultById.get(anchor)?.rank;

@@ -25,7 +25,7 @@ export type VoterState =
   | { status: "verify-email" };
 
 const ANON_COOKIE = "jz_anon";
-export const voterCookie = (eventId: string) => `jz_voter_${eventId}`;
+export const voterCookie = (eventId: number) => `jz_voter_${eventId}`;
 
 export async function resolveVoter(
   e: Event,
@@ -113,7 +113,7 @@ export async function electorateAllows(
  */
 export async function votableProjectIds(
   e: Pick<Event, "id" | "votingShortlistSize">
-): Promise<Set<string> | null> {
+): Promise<Set<number> | null> {
   if (!e.votingShortlistSize || e.votingShortlistSize <= 0) return null;
   const { projects } = await computeResults(e);
   const shortlisted = projects

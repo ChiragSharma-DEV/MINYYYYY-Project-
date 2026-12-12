@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db, webhook } from "@/lib/db";
 import { audit } from "@/lib/server/audit";
 import { loadManagedEvent } from "@/lib/server/events";
-import { forbidden, handle, notFound, readBody } from "@/lib/server/http";
+import { forbidden, handle, notFound, parseId, readBody } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/identity";
 import { deliver, WEBHOOK_EVENTS } from "@/lib/server/webhooks";
 
@@ -16,14 +16,15 @@ type P = { id: string };
  * POST   /api/webhooks/:id — send a signed `ping` delivery now.
  */
 
-async function load(req: Request, hookId: string) {
+async function load(req: Request, rawHookId: string) {
   const me = await requireUser(req);
+  const hookId = parseId(rawHookId, "webhook id");
   const [h] = await db.select().from(webhook).where(eq(webhook.id, hookId)).limit(1);
   if (!h) throw notFound("Webhook not found");
   if (!h.eventId) {
     if (me.role !== "admin") throw forbidden();
   } else {
-    await loadManagedEvent(h.eventId, me);
+    await loadManagedEvent(String(h.eventId), me);
   }
   return { me, h };
 }

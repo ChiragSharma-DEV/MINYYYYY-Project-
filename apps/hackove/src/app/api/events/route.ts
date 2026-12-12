@@ -3,7 +3,6 @@ import type { NextRequest } from "next/server";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 
 import { db, event, project, registration, rubricCriterion, track } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { docToText } from "@/lib/rich-text";
 import { audit } from "@/lib/server/audit";
 import { conflict, created, handle, readBody } from "@/lib/server/http";
@@ -70,39 +69,42 @@ export const POST = handle(async (req: NextRequest) => {
     .limit(1);
   if (taken) throw conflict("That URL is already taken — choose another slug");
 
-  const eventId = id.event();
-  await db.transaction(async (tx) => {
-    await tx.insert(event).values({
-      id: eventId,
-      slug: b.slug,
-      name: b.name,
-      tagline: b.tagline ?? null,
-      description: docToText(b.content, 500) || b.tagline || null,
-      content: b.content ?? null,
-      rules: b.rules ?? null,
-      mode: b.mode,
-      location: b.location ?? null,
-      hue: b.hue,
-      visibility: b.visibility,
-      submissionsOpen: toDate(b.submissionsOpen),
-      submissionsClose: new Date(b.submissionsClose),
-      judgingClose: toDate(b.judgingClose),
-      votingOpen: toDate(b.votingOpen),
-      votingClose: toDate(b.votingClose),
-      maxTeamSize: b.maxTeamSize,
-      reviewsPerProject: b.reviewsPerProject,
-      votingAccess: b.votingAccess,
-      votingEmailDomains: b.votingEmailDomains,
-      voteBudget: b.voteBudget,
-      votingMode: b.votingMode,
-      votingShortlistSize: b.votingShortlistSize,
-      votingElectorateLockAt: toDate(b.votingElectorateLockAt),
-      createdBy: me.userId,
-    });
+  const eventId = await db.transaction(async (tx) => {
+    const [inserted] = await tx
+      .insert(event)
+      .values({
+        slug: b.slug,
+        name: b.name,
+        tagline: b.tagline ?? null,
+        description: docToText(b.content, 500) || b.tagline || null,
+        content: b.content ?? null,
+        rules: b.rules ?? null,
+        mode: b.mode,
+        location: b.location ?? null,
+        hue: b.hue,
+        visibility: b.visibility,
+        submissionsOpen: toDate(b.submissionsOpen),
+        submissionsClose: new Date(b.submissionsClose),
+        judgingClose: toDate(b.judgingClose),
+        votingOpen: toDate(b.votingOpen),
+        votingClose: toDate(b.votingClose),
+        maxTeamSize: b.maxTeamSize,
+        reviewsPerProject: b.reviewsPerProject,
+        votingAccess: b.votingAccess,
+        votingEmailDomains: b.votingEmailDomains,
+        voteBudget: b.voteBudget,
+        votingMode: b.votingMode,
+        votingShortlistSize: b.votingShortlistSize,
+        votingElectorateLockAt: toDate(b.votingElectorateLockAt),
+        createdBy: me.userId,
+      })
+      .returning({ id: event.id });
+    if (!inserted) throw new Error("Failed to insert event");
+    const eid = inserted.id;
     if (b.tracks.length) {
       await tx
         .insert(track)
-        .values(b.tracks.map((name, position) => ({ id: id.track(), eventId, name, position })));
+        .values(b.tracks.map((name, position) => ({ eventId: eid, name, position })));
     }
     await tx.insert(rubricCriterion).values(
       [
@@ -130,8 +132,9 @@ export const POST = handle(async (req: NextRequest) => {
           weight: 0.15,
           description: "Is it clearly explained and demoed?",
         },
-      ].map((c, position) => ({ ...c, id: id.criterion(), eventId, position }))
+      ].map((c, position) => ({ ...c, eventId: eid, position }))
     );
+    return eid;
   });
 
   await audit({ eventId, actor: me, action: "event.created", target: eventId, req });

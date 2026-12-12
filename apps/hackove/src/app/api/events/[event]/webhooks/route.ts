@@ -2,7 +2,7 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { db, webhook, webhookDelivery } from "@/lib/db";
-import { id, secretToken } from "@/lib/ids";
+import { secretToken } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
 import { loadManagedEvent } from "@/lib/server/events";
 import { created, handle, readBody } from "@/lib/server/http";
@@ -58,16 +58,19 @@ export const POST = handle<P>(async (req, { event: ref }) => {
   const me = await requireUser(req);
   const e = await loadManagedEvent(ref, me);
   const b = await readBody(req, body);
-  const hookId = id.webhook();
   const secret = `whsec_${secretToken(32)}`;
-  await db.insert(webhook).values({
-    id: hookId,
-    eventId: e.id,
-    url: b.url,
-    events: b.events,
-    secret,
-    createdBy: me.userId,
-  });
+  const [inserted] = await db
+    .insert(webhook)
+    .values({
+      eventId: e.id,
+      url: b.url,
+      events: b.events,
+      secret,
+      createdBy: me.userId,
+    })
+    .returning({ id: webhook.id });
+  if (!inserted) throw new Error("Failed to insert webhook");
+  const hookId = inserted.id;
   await audit({
     eventId: e.id,
     actor: me,

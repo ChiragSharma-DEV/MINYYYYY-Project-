@@ -2,7 +2,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { assignment, db, eventJudge, judgeInvite, score, user as userTable } from "@/lib/db";
-import { id, secretToken } from "@/lib/ids";
+import { secretToken } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
 import { loadManagedEvent } from "@/lib/server/events";
 import { created, handle, readBody } from "@/lib/server/http";
@@ -61,7 +61,7 @@ export const GET = handle<P>(async (req, { event: ref }) => {
 
 const body = z.object({
   email: z.email().transform((s) => s.toLowerCase()),
-  trackIds: z.array(z.string()).max(30).default([]),
+  trackIds: z.array(z.coerce.number().int().positive()).max(30).default([]),
 });
 
 export const POST = handle<P>(async (req, { event: ref }) => {
@@ -93,7 +93,7 @@ export const POST = handle<P>(async (req, { event: ref }) => {
   const token = secretToken(24);
   await db
     .insert(judgeInvite)
-    .values({ id: id.invite(), eventId: e.id, email, token, trackIds, invitedBy: me.userId });
+    .values({ eventId: e.id, email, token, trackIds, invitedBy: me.userId });
   await audit({ eventId: e.id, actor: me, action: "judge.invited", detail: { email }, req });
   dispatch("judge.invited", { email }, e.id);
   return created({ status: "invited", inviteUrl: `${new URL(req.url).origin}/invite/${token}` });

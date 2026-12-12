@@ -26,16 +26,16 @@ describe("quadratic costs", () => {
 describe("tally", () => {
   test("sums votes and counts voters per project, most votes first", () => {
     const out = tally([
-      { projectId: "a", voterKey: "u1", votes: 2 },
-      { projectId: "b", voterKey: "u1", votes: 3 },
-      { projectId: "a", voterKey: "u2", votes: 1 },
-      { projectId: "c", voterKey: "u3", votes: 3 },
-      { projectId: "c", voterKey: "u4", votes: 1 },
+      { projectId: 1, voterKey: "u1", votes: 2 },
+      { projectId: 2, voterKey: "u1", votes: 3 },
+      { projectId: 1, voterKey: "u2", votes: 1 },
+      { projectId: 3, voterKey: "u3", votes: 3 },
+      { projectId: 3, voterKey: "u4", votes: 1 },
     ]);
     expect(out).toEqual([
-      { projectId: "c", voters: 2, votes: 4 },
-      { projectId: "a", voters: 2, votes: 3 },
-      { projectId: "b", voters: 1, votes: 3 },
+      { projectId: 3, voters: 2, votes: 4 },
+      { projectId: 1, voters: 2, votes: 3 },
+      { projectId: 2, voters: 1, votes: 3 },
     ]);
   });
 });

@@ -3,11 +3,10 @@ import { z } from "zod";
 
 import { bradleyTerry } from "@/lib/bradley-terry";
 import { assignment, db, pairwiseVote, project, track } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { nextPair } from "@/lib/pairing";
 import { audit } from "@/lib/server/audit";
 import { findEvent, isPanelJudge } from "@/lib/server/events";
-import { badRequest, forbidden, handle, notFound, readBody } from "@/lib/server/http";
+import { badRequest, forbidden, handle, notFound, parseId, readBody } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/identity";
 
 type P = { event: string };
@@ -21,7 +20,7 @@ type P = { event: string };
  * DELETE /api/events/:event/pairwise — undo the caller's most recent verdict.
  */
 
-async function context(ref: string, userId: string) {
+async function context(ref: string, userId: number) {
   const e = await findEvent(ref);
   if (!e) throw notFound("Event not found");
   if (!(await isPanelJudge(e.id, userId)))
@@ -52,10 +51,16 @@ export const GET = handle<P>(async (req, { event: ref }) => {
   const { e, assigned } = await context(ref, me.userId);
   const skip = req.nextUrl.searchParams.get("skip");
   const skipPairs = skip
-    ? skip.split(",").map((s) => {
-        const [w, l] = s.split("|");
-        return { winnerId: w ?? "", loserId: l ?? "" };
-      })
+    ? skip
+        .split(",")
+        .map((s) => {
+          const [w, l] = s.split("|");
+          return {
+            winnerId: w ? parseId(w, "project id") : 0,
+            loserId: l ? parseId(l, "project id") : 0,
+          };
+        })
+        .filter((p) => p.winnerId > 0 && p.loserId > 0)
     : [];
 
   const [mine, all] = await Promise.all([
@@ -119,7 +124,10 @@ export const GET = handle<P>(async (req, { event: ref }) => {
   };
 });
 
-const body = z.object({ winnerId: z.string().min(1), loserId: z.string().min(1) });
+const body = z.object({
+  winnerId: z.coerce.number().int().positive(),
+  loserId: z.coerce.number().int().positive(),
+});
 
 export const POST = handle<P>(async (req, { event: ref }) => {
   const me = await requireUser(req);
@@ -131,9 +139,7 @@ export const POST = handle<P>(async (req, { event: ref }) => {
     throw forbidden("Both projects must be assigned to you");
   if (e.resultsPublished) throw forbidden("Results are published; judging is final");
 
-  await db
-    .insert(pairwiseVote)
-    .values({ id: id.pairwise(), eventId: e.id, judgeId: me.userId, winnerId, loserId });
+  await db.insert(pairwiseVote).values({ eventId: e.id, judgeId: me.userId, winnerId, loserId });
   await audit({
     eventId: e.id,
     actor: me,

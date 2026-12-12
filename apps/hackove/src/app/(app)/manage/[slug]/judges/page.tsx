@@ -73,21 +73,21 @@ import { eventKey, useEvent } from "@/lib/queries";
  */
 
 interface PanelJudge {
-  id: string;
+  id: number;
   name: string;
   email: string;
   username: string | null;
   image: string | null;
-  trackIds: string[];
+  trackIds: number[];
   joinedAt: string;
   assigned: number;
   scored: number;
   lastScoredAt: string | null;
 }
 interface Invite {
-  id: string;
+  id: number;
   email: string;
-  trackIds: string[];
+  trackIds: number[];
   createdAt: string;
   inviteUrl: string;
 }
@@ -96,7 +96,7 @@ interface Panel {
   invites: Invite[];
 }
 type InviteResult =
-  | { status: "added"; userId: string; name: string }
+  | { status: "added"; userId: number; name: string }
   | { status: "invited"; inviteUrl: string };
 
 export default function JudgesPage() {
@@ -120,10 +120,11 @@ export default function JudgesPage() {
   const [removing, setRemoving] = useState<PanelJudge | null>(null);
 
   const remove = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/events/${slug}/judges/${id}`),
-    onSuccess: (_, id) => {
+    mutationFn: (target: number | `inv_${number}`) =>
+      api.delete(`/api/events/${slug}/judges/${target}`),
+    onSuccess: (_, target) => {
       toast.success(
-        id.startsWith("inv_")
+        typeof target === "string"
           ? "Invitation revoked"
           : "Judge removed — unscored assignments released"
       );
@@ -308,8 +309,8 @@ export default function JudgesPage() {
                     variant="ghost"
                     size="icon-sm"
                     aria-label={`Revoke invitation for ${i.email}`}
-                    disabled={remove.isPending && remove.variables === i.id}
-                    onClick={() => remove.mutate(i.id)}
+                    disabled={remove.isPending && remove.variables === `inv_${i.id}`}
+                    onClick={() => remove.mutate(`inv_${i.id}`)}
                   >
                     <Trash2 />
                   </Button>
@@ -365,7 +366,7 @@ export default function JudgesPage() {
   );
 }
 
-function TrackBadges({ ids, names }: { ids: string[]; names: Map<string, string> }) {
+function TrackBadges({ ids, names }: { ids: number[]; names: Map<number, string> }) {
   if (ids.length === 0) return <Badge variant="outline">All tracks</Badge>;
   return (
     <div className="flex flex-wrap gap-1">
@@ -383,9 +384,9 @@ function TrackPicker({
   value,
   onChange,
 }: {
-  tracks: { id: string; name: string }[];
-  value: string[];
-  onChange: (ids: string[]) => void;
+  tracks: { id: number; name: string }[];
+  value: number[];
+  onChange: (ids: number[]) => void;
 }) {
   if (tracks.length === 0) {
     return (
@@ -430,11 +431,11 @@ function InviteDialog({
   slug: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  tracks: { id: string; name: string }[];
+  tracks: { id: number; name: string }[];
   onDone: () => void;
 }) {
   const [email, setEmail] = useState("");
-  const [trackIds, setTrackIds] = useState<string[]>([]);
+  const [trackIds, setTrackIds] = useState<number[]>([]);
   const [link, setLink] = useState<string | null>(null);
 
   const reset = () => {
@@ -540,7 +541,7 @@ function TracksDialog({
 }: {
   slug: string;
   judge: PanelJudge;
-  tracks: { id: string; name: string }[];
+  tracks: { id: number; name: string }[];
   onClose: () => void;
   onDone: () => void;
 }) {

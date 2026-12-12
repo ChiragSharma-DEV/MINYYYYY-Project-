@@ -9,8 +9,8 @@ const rubric = [
   { key: "presentation", weight: 0.15 },
 ];
 
-const rows = (judgeId: string, raws: number[]): ScoreRow[] =>
-  raws.map((raw, i) => ({ judgeId, projectId: `p${i + 1}`, raw }));
+const rows = (judgeId: number, raws: number[]): ScoreRow[] =>
+  raws.map((raw, i) => ({ judgeId, projectId: i + 1, raw }));
 
 describe("rawScore", () => {
   test("is the weighted mean of the marks", () => {
@@ -55,8 +55,8 @@ describe("rawScore", () => {
     const out = toScoreRows(
       [
         {
-          judgeId: "j",
-          projectId: "p",
+          judgeId: 1,
+          projectId: 1,
           criteria: { impact: 5, execution: 3, innovation: 4, presentation: 4 },
         },
       ],
@@ -69,7 +69,7 @@ describe("rawScore", () => {
 
 describe("normalizeScores", () => {
   test("converts each judge's scores to z-scores around their own mean", () => {
-    const out = normalizeScores(rows("j1", [2, 3, 4]));
+    const out = normalizeScores(rows(1, [2, 3, 4]));
     const sd = Math.sqrt(2 / 3);
     expect(out.map((r) => r.z)).toEqual([
       expect.closeTo(-1 / sd, 10),
@@ -82,8 +82,8 @@ describe("normalizeScores", () => {
   });
 
   test("a harsh and a generous judge with the same ranking produce the same normalized scores", () => {
-    const out = normalizeScores([...rows("cold", [1.5, 2.5, 3.5]), ...rows("hot", [3, 4, 5])]);
-    for (const p of ["p1", "p2", "p3"]) {
+    const out = normalizeScores([...rows(1, [1.5, 2.5, 3.5]), ...rows(2, [3, 4, 5])]);
+    for (const p of [1, 2, 3]) {
       const [a, b] = out.filter((r) => r.projectId === p);
       expect(a?.normalized).toBeCloseTo(b?.normalized ?? Number.NaN, 10);
     }
@@ -93,15 +93,15 @@ describe("normalizeScores", () => {
     const marks = { impact: 5, execution: 3, innovation: 4, presentation: 4 };
     const flatRaw = rawScore(marks, rubric); // 3.95, not exactly representable
     const input = [
-      ...rows("flat", [
+      ...rows(1, [
         flatRaw,
         rawScore({ ...marks }, rubric),
         rawScore({ ...marks }, [...rubric].reverse()),
       ]),
-      ...rows("spread", [1, 3, 5]),
+      ...rows(2, [1, 3, 5]),
     ];
     const globalMean = input.reduce((a, r) => a + r.raw, 0) / input.length;
-    const flat = normalizeScores(input).filter((r) => r.judgeId === "flat");
+    const flat = normalizeScores(input).filter((r) => r.judgeId === 1);
     expect(flat).toHaveLength(3);
     for (const r of flat) {
       expect(r.z).toBe(0);
@@ -113,13 +113,13 @@ describe("normalizeScores", () => {
     const low = [1, 1, 1, 1, 1, 1, 1, 1, 1, 5]; // the 5 is z = +3
     const high = [5, 5, 5, 5, 5, 5, 5, 5, 5, 1]; // the 1 is z = -3
     const mid = [4, 5, 4, 5, 4, 5, 4, 5, 4, 5];
-    const out = normalizeScores([...rows("low", low), ...rows("high", high), ...rows("mid", mid)]);
+    const out = normalizeScores([...rows(1, low), ...rows(2, high), ...rows(3, mid)]);
     for (const r of out) {
       expect(r.normalized).toBeGreaterThanOrEqual(1);
       expect(r.normalized).toBeLessThanOrEqual(5);
     }
-    expect(out.find((r) => r.judgeId === "low" && r.projectId === "p10")?.normalized).toBe(5);
-    expect(out.find((r) => r.judgeId === "high" && r.projectId === "p10")?.normalized).toBe(1);
+    expect(out.find((r) => r.judgeId === 1 && r.projectId === 10)?.normalized).toBe(5);
+    expect(out.find((r) => r.judgeId === 2 && r.projectId === 10)?.normalized).toBe(1);
   });
 
   test("empty input gives empty output", () => {
@@ -130,29 +130,29 @@ describe("normalizeScores", () => {
 describe("judgeStats", () => {
   test("flags flat, harsh and generous judges", () => {
     const stats = judgeStats([
-      ...rows("flat", [3.95, 3.95, 3.95]),
-      ...rows("harsh", [1, 1.5, 2]),
-      ...rows("generous", [4.5, 5, 4.8]),
-      ...rows("typical", [3, 3.5, 4]),
+      ...rows(1, [3.95, 3.95, 3.95]),
+      ...rows(2, [1, 1.5, 2]),
+      ...rows(3, [4.5, 5, 4.8]),
+      ...rows(4, [3, 3.5, 4]),
     ]);
-    const flag = (id: string) => stats.find((s) => s.judgeId === id)?.flag;
-    expect(flag("flat")).toBe("flat");
-    expect(flag("harsh")).toBe("harsh");
-    expect(flag("generous")).toBe("generous");
-    expect(flag("typical")).toBeNull();
-    expect(stats.find((s) => s.judgeId === "flat")?.sd).toBe(0);
+    const flag = (id: number) => stats.find((s) => s.judgeId === id)?.flag;
+    expect(flag(1)).toBe("flat");
+    expect(flag(2)).toBe("harsh");
+    expect(flag(3)).toBe("generous");
+    expect(flag(4)).toBeNull();
+    expect(stats.find((s) => s.judgeId === 1)?.sd).toBe(0);
   });
 
   test("a judge with a single review is never flagged", () => {
-    const stats = judgeStats([...rows("one", [1]), ...rows("a", [4, 5]), ...rows("b", [4.5, 5])]);
-    const one = stats.find((s) => s.judgeId === "one");
+    const stats = judgeStats([...rows(1, [1]), ...rows(2, [4, 5]), ...rows(3, [4.5, 5])]);
+    const one = stats.find((s) => s.judgeId === 1);
     expect(one?.count).toBe(1);
     expect(one?.flag).toBeNull();
   });
 
   test("reports count, mean, offset and sorts by mean", () => {
-    const stats = judgeStats([...rows("a", [4, 5]), ...rows("b", [2, 3])]);
-    expect(stats.map((s) => s.judgeId)).toEqual(["b", "a"]);
+    const stats = judgeStats([...rows(1, [4, 5]), ...rows(2, [2, 3])]);
+    expect(stats.map((s) => s.judgeId)).toEqual([2, 1]);
     expect(stats[1]).toMatchObject({ count: 2, mean: 4.5, offset: 1 });
     expect(stats[0]?.offset).toBe(-1);
   });

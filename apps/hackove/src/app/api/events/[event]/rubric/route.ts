@@ -2,7 +2,6 @@ import { and, asc, eq, notInArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { db, rubricCriterion } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
 import { loadEvent, loadManagedEvent } from "@/lib/server/events";
 import { badRequest, handle, readBody } from "@/lib/server/http";
@@ -18,7 +17,7 @@ type P = { event: string };
  *     matched by `key`, which is what judges' marks are stored against.
  */
 
-const list = (eventId: string) =>
+const list = (eventId: number) =>
   db
     .select()
     .from(rubricCriterion)
@@ -78,9 +77,7 @@ export const PUT = handle<P>(async (req, { event: ref }) => {
           .set(values)
           .where(and(eq(rubricCriterion.eventId, e.id), eq(rubricCriterion.key, c.key)));
       } else {
-        await tx
-          .insert(rubricCriterion)
-          .values({ id: id.criterion(), eventId: e.id, key: c.key, ...values });
+        await tx.insert(rubricCriterion).values({ eventId: e.id, key: c.key, ...values });
       }
     }
   });

@@ -83,8 +83,8 @@ export async function computeResults(e: Pick<Event, "id">) {
   }));
   const normalized = normalizeScores(rows);
 
-  const group = <T>(xs: T[], key: (x: T) => string) => {
-    const m = new Map<string, T[]>();
+  const group = <T, K extends string | number>(xs: T[], key: (x: T) => K) => {
+    const m = new Map<K, T[]>();
     for (const x of xs) m.set(key(x), [...(m.get(key(x)) ?? []), x]);
     return m;
   };
@@ -139,22 +139,22 @@ export async function computeResults(e: Pick<Event, "id">) {
     base.filter((x) => x.votes > 0),
     (x) => x.votes
   );
-  const trackRank = new Map<string, number>();
-  for (const [, inTrack] of group(base, (x) => x.trackId ?? "")) {
+  const trackRank = new Map<number, number>();
+  for (const [, inTrack] of group(base, (x) => x.trackId ?? 0)) {
     for (const [pid, r] of rankBy(inTrack, (x) => x.normalized)) trackRank.set(pid, r);
   }
 
   // Prize allocation: overall prizes by judged rank, track prizes by rank within
   // their track, community prizes by vote tally.
-  const awards = new Map<string, { prizeId: string; name: string; amount: string | null }[]>();
-  const award = (projectId: string | undefined, pz: (typeof prizes)[number]) => {
+  const awards = new Map<number, { prizeId: number; name: string; amount: string | null }[]>();
+  const award = (projectId: number | undefined, pz: (typeof prizes)[number]) => {
     if (!projectId) return;
     awards.set(projectId, [
       ...(awards.get(projectId) ?? []),
       { prizeId: pz.id, name: pz.name, amount: pz.amount },
     ]);
   };
-  const byRank = (m: Map<string, number>, r: number, filter?: (id: string) => boolean) =>
+  const byRank = (m: Map<number, number>, r: number, filter?: (id: number) => boolean) =>
     [...m.entries()].find(([pid, v]) => v === r && (!filter || filter(pid)))?.[0];
   for (const pz of prizes) {
     if (pz.kind === "overall") award(byRank(rank, pz.rank), pz);
@@ -188,7 +188,7 @@ export async function computeResults(e: Pick<Event, "id">) {
   const judgeById = new Map(judges.map((j) => [j.id, j]));
   const stats = judgeStats(rows).map((s) => ({
     ...s,
-    name: judgeById.get(s.judgeId)?.name ?? s.judgeId,
+    name: judgeById.get(s.judgeId)?.name ?? String(s.judgeId),
     username: judgeById.get(s.judgeId)?.username ?? null,
   }));
 

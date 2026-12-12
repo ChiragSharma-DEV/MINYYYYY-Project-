@@ -2,7 +2,6 @@ import { desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { certificate, db, eventJudge, score, user as userTable } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
 import { newSerial, signCertificate } from "@/lib/server/certificates";
 import { loadManagedEvent } from "@/lib/server/events";
@@ -50,7 +49,7 @@ export const POST = handle<P>(async (req, { event: ref }) => {
   const have = new Set(existing.map((c) => `${c.kind}:${c.subjectId}:${c.statement}`));
 
   const toIssue: {
-    subjectId: string;
+    subjectId: number;
     subjectName: string;
     kind: string;
     statement: string;
@@ -79,7 +78,7 @@ export const POST = handle<P>(async (req, { event: ref }) => {
     if (!e.resultsPublished) throw forbidden("Publish results before issuing winner certificates");
     const results = await computeResults(e);
     for (const p of results.projects.filter((x) => x.awards.length && x.teamId)) {
-      const members = await teamMembers(p.teamId as string);
+      const members = await teamMembers(p.teamId as number);
       for (const award of p.awards) {
         for (const m of members) {
           toIssue.push({
@@ -108,7 +107,6 @@ export const POST = handle<P>(async (req, { event: ref }) => {
       issuedAt: new Date(Math.floor(Date.now() / 1000) * 1000),
     };
     await db.insert(certificate).values({
-      id: id.certificate(),
       subjectId: c.subjectId,
       ...record,
       signature: signCertificate(record),

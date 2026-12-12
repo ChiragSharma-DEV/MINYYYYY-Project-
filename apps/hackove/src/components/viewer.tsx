@@ -10,7 +10,7 @@ import type { Role } from "@/lib/roles";
  * API on each request.
  */
 export interface Viewer {
-  userId: string;
+  userId: number;
   name: string;
   email: string;
   username: string | null;

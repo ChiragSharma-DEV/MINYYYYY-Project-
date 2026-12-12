@@ -97,7 +97,7 @@ export default function AnnouncementsPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/announcements/${id}`),
+    mutationFn: (id: number) => api.delete(`/api/announcements/${id}`),
     onSuccess: async () => {
       toast.success("Announcement deleted");
       await refresh();

@@ -1,7 +1,6 @@
 import { and, eq, isNull, or } from "drizzle-orm";
 
 import { db, webhook, webhookDelivery } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { hmac } from "@/lib/server/signing";
 
 /**
@@ -35,7 +34,7 @@ export const WEBHOOK_EVENTS = [
 export type WebhookEventType = (typeof WEBHOOK_EVENTS)[number];
 
 export async function deliver(
-  hook: { id: string; url: string; secret: string },
+  hook: { id: number; url: string; secret: string },
   type: string,
   payload: Record<string, unknown>
 ) {
@@ -63,7 +62,7 @@ export async function deliver(
   }
   await db
     .insert(webhookDelivery)
-    .values({ id: id.delivery(), webhookId: hook.id, eventType: type, payload, status, ok, error })
+    .values({ webhookId: hook.id, eventType: type, payload, status, ok, error })
     .catch(() => {});
   return { status, ok, error };
 }
@@ -71,7 +70,7 @@ export async function deliver(
 export function dispatch(
   type: WebhookEventType,
   payload: Record<string, unknown>,
-  eventId?: string | null
+  eventId?: number | null
 ): void {
   void (async () => {
     const hooks = await db

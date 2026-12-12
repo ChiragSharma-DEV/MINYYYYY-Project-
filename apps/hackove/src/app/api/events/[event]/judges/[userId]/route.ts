@@ -4,7 +4,7 @@ import { z } from "zod";
 import { assignment, db, eventJudge, judgeInvite, score } from "@/lib/db";
 import { audit } from "@/lib/server/audit";
 import { loadManagedEvent } from "@/lib/server/events";
-import { handle, notFound, readBody } from "@/lib/server/http";
+import { handle, notFound, parseId, readBody } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/identity";
 
 type P = { event: string; userId: string };
@@ -18,10 +18,14 @@ type P = { event: string; userId: string };
  *        of a user id revokes that pending invitation.
  */
 
-export const PATCH = handle<P>(async (req, { event: ref, userId }) => {
+export const PATCH = handle<P>(async (req, { event: ref, userId: rawUserId }) => {
   const me = await requireUser(req);
   const e = await loadManagedEvent(ref, me);
-  const { trackIds } = await readBody(req, z.object({ trackIds: z.array(z.string()).max(30) }));
+  const userId = parseId(rawUserId, "user id");
+  const { trackIds } = await readBody(
+    req,
+    z.object({ trackIds: z.array(z.coerce.number().int().positive()).max(30) })
+  );
   const res = await db
     .update(eventJudge)
     .set({ trackIds })
@@ -38,17 +42,31 @@ export const PATCH = handle<P>(async (req, { event: ref, userId }) => {
   return { ok: true };
 });
 
-export const DELETE = handle<P>(async (req, { event: ref, userId }) => {
+export const DELETE = handle<P>(async (req, { event: ref, userId: rawUserId }) => {
   const me = await requireUser(req);
   const e = await loadManagedEvent(ref, me);
 
-  if (userId.startsWith("inv_")) {
+  const isInvite =
+    rawUserId.startsWith("inv_") || new URL(req.url).searchParams.get("type") === "invite";
+  if (isInvite) {
+    const inviteId = parseId(
+      rawUserId.startsWith("inv_") ? rawUserId.slice(4) : rawUserId,
+      "invite id"
+    );
     await db
       .delete(judgeInvite)
-      .where(and(eq(judgeInvite.eventId, e.id), eq(judgeInvite.id, userId)));
-    await audit({ eventId: e.id, actor: me, action: "judge.invite_revoked", target: userId, req });
+      .where(and(eq(judgeInvite.eventId, e.id), eq(judgeInvite.id, inviteId)));
+    await audit({
+      eventId: e.id,
+      actor: me,
+      action: "judge.invite_revoked",
+      target: inviteId,
+      req,
+    });
     return { ok: true };
   }
+
+  const userId = parseId(rawUserId, "user id");
 
   await db.transaction(async (tx) => {
     await tx

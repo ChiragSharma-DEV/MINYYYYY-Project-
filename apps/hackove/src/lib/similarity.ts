@@ -12,7 +12,7 @@
  */
 
 export interface ComparableProject {
-  id: string;
+  id: number;
   title: string;
   tagline?: string | null;
   description?: string | null;
@@ -21,8 +21,8 @@ export interface ComparableProject {
 }
 
 export interface SimilarPair {
-  a: string;
-  b: string;
+  a: number;
+  b: number;
   score: number;
   reasons: string[];
   sharedTerms: string[];
@@ -137,7 +137,7 @@ export function similarPairs(projects: ComparableProject[], threshold = 0.5): Si
 }
 
 /** The `k` projects most similar to `targetId`. */
-export function nearest(projects: ComparableProject[], targetId: string, k = 4) {
+export function nearest(projects: ComparableProject[], targetId: number, k = 4) {
   const idx = projects.findIndex((p) => p.id === targetId);
   if (idx < 0) return [];
   const vecs = buildVectors(projects);

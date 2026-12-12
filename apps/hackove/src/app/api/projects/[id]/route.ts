@@ -8,7 +8,7 @@ import { submissionsAreOpen } from "@/lib/phase";
 import { docToText } from "@/lib/rich-text";
 import { audit } from "@/lib/server/audit";
 import { canManage } from "@/lib/server/events";
-import { forbidden, handle, notFound, readBody } from "@/lib/server/http";
+import { forbidden, handle, notFound, parseId, readBody } from "@/lib/server/http";
 import type { Identity } from "@/lib/server/identity";
 import { requireUser, resolveIdentity } from "@/lib/server/identity";
 import { projectInput } from "@/lib/server/schemas";
@@ -26,7 +26,8 @@ type P = { id: string };
  *        owner before the deadline, or an organizer).
  */
 
-async function load(projectId: string) {
+async function load(rawId: string) {
+  const projectId = parseId(rawId, "project id");
   const [row] = await db
     .select({ project, event })
     .from(project)

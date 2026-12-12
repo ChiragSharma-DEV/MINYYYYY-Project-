@@ -17,10 +17,11 @@ import type { Identity } from "@/lib/server/identity";
 
 /** Find an event by id or slug. */
 export async function findEvent(ref: string): Promise<Event | null> {
+  const numericId = /^\d+$/.test(ref) ? Number(ref) : null;
   const [row] = await db
     .select()
     .from(event)
-    .where(or(eq(event.id, ref), eq(event.slug, ref)))
+    .where(numericId ? or(eq(event.id, numericId), eq(event.slug, ref)) : eq(event.slug, ref))
     .limit(1);
   return row ?? null;
 }
@@ -44,7 +45,7 @@ export async function loadManagedEvent(ref: string, me: Identity): Promise<Event
   return e;
 }
 
-export async function isPanelJudge(eventId: string, userId: string): Promise<boolean> {
+export async function isPanelJudge(eventId: number, userId: number): Promise<boolean> {
   const [row] = await db
     .select({ userId: eventJudge.userId })
     .from(eventJudge)
@@ -54,7 +55,7 @@ export async function isPanelJudge(eventId: string, userId: string): Promise<boo
 }
 
 /** The caller's team in an event, if any. A user is on at most one team per event. */
-export async function teamOf(eventId: string, userId: string) {
+export async function teamOf(eventId: number, userId: number) {
   const [row] = await db
     .select({ id: team.id, name: team.name, role: teamMember.role })
     .from(teamMember)
@@ -64,6 +65,6 @@ export async function teamOf(eventId: string, userId: string) {
   return row ?? null;
 }
 
-export async function register(eventId: string, userId: string) {
+export async function register(eventId: number, userId: number) {
   await db.insert(registration).values({ eventId, userId }).onConflictDoNothing();
 }

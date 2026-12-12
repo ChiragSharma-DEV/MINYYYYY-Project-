@@ -17,7 +17,7 @@ import {
 
 /** Read models about a person: their dashboard and their public profile. */
 
-export async function overviewFor(userId: string) {
+export async function overviewFor(userId: number) {
   const [participating, projects, judging, organizing, certificates] = await Promise.all([
     db
       .select({
@@ -33,7 +33,7 @@ export async function overviewFor(userId: string) {
         judgingClose: event.judgingClose,
         resultsPublished: event.resultsPublished,
         teamId: sql<
-          string | null
+          number | null
         >`(select ${team.id} from ${team} join ${teamMember} on ${teamMember.teamId} = ${team.id} where ${team.eventId} = ${event.id} and ${teamMember.userId} = ${userId} limit 1)`,
         teamName: sql<
           string | null
@@ -213,7 +213,7 @@ export async function publicProfile(username: string) {
   ]);
 
   // Deduplicate participated events so each event appears once in history
-  const eventMap = new Map<string, (typeof rawEvents)[number]>();
+  const eventMap = new Map<number, (typeof rawEvents)[number]>();
   for (const evt of rawEvents) {
     const existing = eventMap.get(evt.id);
     if (existing) {

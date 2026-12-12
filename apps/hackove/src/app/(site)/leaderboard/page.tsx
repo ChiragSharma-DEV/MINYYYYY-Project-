@@ -47,7 +47,7 @@ import { useViewer } from "@/components/viewer";
 import { api } from "@/lib/api";
 
 interface LeaderboardEntry {
-  personId: string;
+  personId: number;
   name: string;
   username: string;
   email: string;
@@ -191,7 +191,7 @@ function LeaderboardContent() {
     if (!highlight || !data?.leaderboard) return null;
     const hl = highlight.toLowerCase();
     return data.leaderboard.find(
-      (p) => p.username.toLowerCase() === hl || p.personId.toLowerCase() === hl
+      (p) => p.username.toLowerCase() === hl || String(p.personId) === hl
     );
   }, [highlight, data]);
 
@@ -665,7 +665,7 @@ function LeaderboardContent() {
                           const isHighlighted = Boolean(
                             highlight &&
                               (p.username.toLowerCase() === highlight.toLowerCase() ||
-                                p.personId.toLowerCase() === highlight.toLowerCase())
+                                String(p.personId) === highlight.trim())
                           );
 
                           return (

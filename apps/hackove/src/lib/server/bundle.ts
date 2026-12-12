@@ -18,7 +18,7 @@ import {
   track,
   user as userTable,
 } from "@/lib/db";
-import { id, secretToken } from "@/lib/ids";
+import { secretToken } from "@/lib/ids";
 import { docToText, textToDoc } from "@/lib/rich-text";
 import { auth } from "@/lib/server/auth";
 
@@ -138,7 +138,7 @@ export const bundleSchema = z.object({
 export type Bundle = z.infer<typeof bundleSchema>;
 
 export interface ImportOptions {
-  createdBy: string | null;
+  createdBy: number | null;
   /** Password for newly created accounts; random (reset required) when omitted. */
   passwordFor?: (email: string) => string;
   visibility?: "draft" | "published";
@@ -146,10 +146,11 @@ export interface ImportOptions {
 }
 
 export interface ImportReport {
-  eventId: string;
+  eventId: number;
   slug: string;
   created: Record<string, number>;
   skipped: string[];
+  projectMap?: Record<string, number>;
 }
 
 const slugify = (s: string) =>
@@ -159,12 +160,12 @@ const slugify = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 40) || "event";
 
-/** Ensure a user exists for `email`; returns its id. */
+/** Ensure a user exists for `email`; returns its numeric id. */
 async function ensureUser(
   email: string,
   name: string,
   password: string
-): Promise<{ id: string; created: boolean }> {
+): Promise<{ id: number; created: boolean }> {
   const normalized = email.trim().toLowerCase();
   const [found] = await db
     .select({ id: userTable.id })
@@ -173,7 +174,7 @@ async function ensureUser(
     .limit(1);
   if (found) return { id: found.id, created: false };
   const res = await auth.api.signUpEmail({ body: { email: normalized, name, password } });
-  return { id: res.user.id, created: true };
+  return { id: Number(res.user.id), created: true };
 }
 
 export async function importBundle(input: Bundle, opts: ImportOptions): Promise<ImportReport> {
@@ -190,42 +191,6 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
   };
   const password = opts.passwordFor ?? (() => secretToken(24));
 
-  // Keep an id if it is free in `table`, otherwise mint a fresh one.
-  const freeIds = async (
-    table: typeof event | typeof track | typeof team | typeof project,
-    ids: string[],
-    mint: () => string
-  ) => {
-    const taken = ids.length
-      ? new Set(
-          (await db.select({ id: table.id }).from(table).where(inArray(table.id, ids))).map(
-            (r) => r.id
-          )
-        )
-      : new Set<string>();
-    return new Map(ids.map((x) => [x, taken.has(x) ? mint() : x]));
-  };
-
-  const [eventIdMap, trackIds, teamIds, projectIds] = await Promise.all([
-    freeIds(event, b.event.id ? [b.event.id] : [], id.event),
-    freeIds(
-      track,
-      b.tracks.map((t) => t.id),
-      id.track
-    ),
-    freeIds(
-      team,
-      b.teams.map((t) => t.id),
-      id.team
-    ),
-    freeIds(
-      project,
-      b.projects.map((p) => p.id),
-      id.project
-    ),
-  ]);
-  const eventId = (b.event.id && eventIdMap.get(b.event.id)) || id.event();
-
   let slug = b.event.slug ? slugify(b.event.slug) : slugify(b.event.name);
   const [slugTaken] = await db
     .select({ id: event.id })
@@ -238,38 +203,49 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
       .replace(/[^a-z0-9]/g, "x")}`;
 
   const d = (s: string | null | undefined) => (s ? new Date(s) : null);
-  await db.insert(event).values({
-    id: eventId,
-    slug,
-    name: b.event.name,
-    tagline: b.event.tagline ?? null,
-    description: b.event.description ?? null,
-    content: b.event.description ? textToDoc(b.event.description) : null,
-    visibility: opts.visibility ?? "draft",
-    submissionsOpen: d(b.event.submissions_open),
-    submissionsClose: new Date(b.event.submissions_close),
-    judgingClose: d(b.event.judging_close),
-    votingOpen: d(b.event.voting_open),
-    votingClose: d(b.event.voting_close),
-    maxTeamSize: b.event.max_team_size ?? 4,
-    reviewsPerProject: b.event.reviews_per_project ?? 3,
-    votingAccess: b.event.voting_access ?? "authenticated",
-    voteBudget: b.event.vote_budget ?? 16,
-    hue: b.event.hue ?? 250,
-    isFixture: opts.isFixture ?? b.event.is_fixture ?? false,
-    createdBy: opts.createdBy,
-  });
+  const [createdEvent] = await db
+    .insert(event)
+    .values({
+      slug,
+      name: b.event.name,
+      tagline: b.event.tagline ?? null,
+      description: b.event.description ?? null,
+      content: b.event.description ? textToDoc(b.event.description) : null,
+      visibility: opts.visibility ?? "draft",
+      submissionsOpen: d(b.event.submissions_open),
+      submissionsClose: new Date(b.event.submissions_close),
+      judgingClose: d(b.event.judging_close),
+      votingOpen: d(b.event.voting_open),
+      votingClose: d(b.event.voting_close),
+      maxTeamSize: b.event.max_team_size ?? 4,
+      reviewsPerProject: b.event.reviews_per_project ?? 3,
+      votingAccess: b.event.voting_access ?? "authenticated",
+      voteBudget: b.event.vote_budget ?? 16,
+      hue: b.event.hue ?? 250,
+      isFixture: opts.isFixture ?? b.event.is_fixture ?? false,
+      createdBy: opts.createdBy,
+    })
+    .returning({ id: event.id });
+  if (!createdEvent) throw new Error("Failed to insert event");
+  const eventId = createdEvent.id;
 
+  const trackIds = new Map<string, number>();
   if (b.tracks.length) {
-    await db.insert(track).values(
-      b.tracks.map((t, position) => ({
-        id: trackIds.get(t.id) as string,
-        eventId,
-        name: t.name,
-        description: t.description ?? null,
-        position,
-      }))
-    );
+    const insertedTracks = await db
+      .insert(track)
+      .values(
+        b.tracks.map((t, position) => ({
+          eventId,
+          name: t.name,
+          description: t.description ?? null,
+          position,
+        }))
+      )
+      .returning({ id: track.id });
+    b.tracks.forEach((t, i) => {
+      const row = insertedTracks[i];
+      if (row) trackIds.set(t.id, row.id);
+    });
     created.tracks = b.tracks.length;
   }
   const trackOf = (x: string | null | undefined) => (x ? (trackIds.get(x) ?? null) : null);
@@ -286,7 +262,6 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
   if (rubric.length) {
     await db.insert(rubricCriterion).values(
       rubric.map((c, position) => ({
-        id: id.criterion(),
         eventId,
         key: c.key,
         label: c.label,
@@ -299,7 +274,6 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
   if (b.prizes.length) {
     await db.insert(prize).values(
       b.prizes.map((p) => ({
-        id: id.prize(),
         eventId,
         kind: p.kind,
         trackId: trackOf(p.track),
@@ -312,7 +286,7 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
   }
 
   // Judges: bundle judge id → user id.
-  const judgeUser = new Map<string, string>();
+  const judgeUser = new Map<string, number>();
   for (const j of b.judges) {
     const u = await ensureUser(j.email, j.name, password(j.email));
     if (u.created) created.users = (created.users ?? 0) + 1;
@@ -322,7 +296,7 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
       .values({
         eventId,
         userId: u.id,
-        trackIds: j.tracks.map((t) => trackOf(t)).filter((t): t is string => Boolean(t)),
+        trackIds: j.tracks.map((t) => trackOf(t)).filter((t): t is number => t !== null),
       })
       .onConflictDoNothing();
     await db.update(userTable).set({ role: "judge" }).where(eq(userTable.id, u.id));
@@ -330,11 +304,15 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
   created.judges = judgeUser.size;
 
   // Teams and members.
+  const teamIds = new Map<string, number>();
   for (const t of b.teams) {
-    const teamId = teamIds.get(t.id) as string;
-    await db
+    const [insertedTeam] = await db
       .insert(team)
-      .values({ id: teamId, eventId, name: t.name, inviteToken: secretToken(24) });
+      .values({ eventId, name: t.name, inviteToken: secretToken(24) })
+      .returning({ id: team.id });
+    if (!insertedTeam) continue;
+    const teamId = insertedTeam.id;
+    teamIds.set(t.id, teamId);
     for (const [i, email] of t.members.entries()) {
       const u = await ensureUser(email, email.split("@")[0] ?? email, password(email));
       if (u.created) created.users = (created.users ?? 0) + 1;
@@ -347,25 +325,29 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
   }
   created.teams = b.teams.length;
 
+  const projectIds = new Map<string, number>();
   for (const p of b.projects) {
     const content = p.content ?? (p.summary ? textToDoc(p.summary) : null);
-    await db.insert(project).values({
-      id: projectIds.get(p.id) as string,
-      eventId,
-      teamId: p.team ? (teamIds.get(p.team) ?? null) : null,
-      trackId: trackOf(p.track),
-      title: p.title,
-      tagline: p.tagline ?? p.summary ?? null,
-      content,
-      description: docToText(content),
-      repoUrl: p.repo_url ?? null,
-      liveUrl: p.live_url ?? null,
-      videoUrl: p.video_url ?? null,
-      thumbnailUrl: p.thumbnail_url ?? null,
-      techTags: p.tech_tags,
-      status: p.status,
-      submittedAt: p.status === "submitted" ? (d(p.submitted_at) ?? new Date()) : null,
-    });
+    const [insertedProject] = await db
+      .insert(project)
+      .values({
+        eventId,
+        teamId: p.team ? (teamIds.get(p.team) ?? null) : null,
+        trackId: trackOf(p.track),
+        title: p.title,
+        tagline: p.tagline ?? p.summary ?? null,
+        content,
+        description: docToText(content),
+        repoUrl: p.repo_url ?? null,
+        liveUrl: p.live_url ?? null,
+        videoUrl: p.video_url ?? null,
+        thumbnailUrl: p.thumbnail_url ?? null,
+        techTags: p.tech_tags,
+        status: p.status,
+        submittedAt: p.status === "submitted" ? (d(p.submitted_at) ?? new Date()) : null,
+      })
+      .returning({ id: project.id });
+    if (insertedProject) projectIds.set(p.id, insertedProject.id);
   }
   created.projects = b.projects.length;
 
@@ -377,14 +359,10 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
       skipped.push(`score ${s.judge}→${s.project}: unknown judge or project`);
       continue;
     }
-    await db
-      .insert(assignment)
-      .values({ id: id.assignment(), eventId, judgeId, projectId })
-      .onConflictDoNothing();
+    await db.insert(assignment).values({ eventId, judgeId, projectId }).onConflictDoNothing();
     const res = await db
       .insert(score)
       .values({
-        id: id.score(),
         eventId,
         judgeId,
         projectId,
@@ -401,13 +379,11 @@ export async function importBundle(input: Bundle, opts: ImportOptions): Promise<
     const winnerId = projectIds.get(c.winner);
     const loserId = projectIds.get(c.loser);
     if (!judgeId || !winnerId || !loserId) continue;
-    await db
-      .insert(pairwiseVote)
-      .values({ id: id.pairwise(), eventId, judgeId, winnerId, loserId });
+    await db.insert(pairwiseVote).values({ eventId, judgeId, winnerId, loserId });
     created.comparisons = (created.comparisons ?? 0) + 1;
   }
 
-  return { eventId, slug, created, skipped };
+  return { eventId, slug, created, skipped, projectMap: Object.fromEntries(projectIds) };
 }
 
 /** Export an event as a bundle (fixtures-compatible). */
@@ -461,7 +437,7 @@ export async function exportBundle(e: Event): Promise<Bundle> {
   return {
     format: "Hackove.bundle/v1",
     event: {
-      id: e.id,
+      id: String(e.id),
       name: e.name,
       slug: e.slug,
       tagline: e.tagline,
@@ -477,7 +453,7 @@ export async function exportBundle(e: Event): Promise<Bundle> {
       vote_budget: e.voteBudget,
       hue: e.hue,
     },
-    tracks: tracks.map((t) => ({ id: t.id, name: t.name, description: t.description })),
+    tracks: tracks.map((t) => ({ id: String(t.id), name: t.name, description: t.description })),
     rubric: criteria.map((c) => ({
       key: c.key,
       label: c.label,
@@ -487,17 +463,22 @@ export async function exportBundle(e: Event): Promise<Bundle> {
     prizes: prizes.map((p) => ({
       name: p.name,
       kind: p.kind as "overall" | "track" | "community",
-      track: p.trackId,
+      track: p.trackId !== null ? String(p.trackId) : null,
       amount: p.amount,
       rank: p.rank,
       description: p.description,
     })),
     judges: [
-      ...panel.map((j) => ({ id: j.userId, name: j.name, email: j.email, tracks: j.trackIds })),
-      ...extra.map((j) => ({ id: j.id, name: j.name, email: j.email, tracks: [] })),
+      ...panel.map((j) => ({
+        id: String(j.userId),
+        name: j.name,
+        email: j.email,
+        tracks: j.trackIds.map(String),
+      })),
+      ...extra.map((j) => ({ id: String(j.id), name: j.name, email: j.email, tracks: [] })),
     ],
     teams: teams.map((t) => ({
-      id: t.id,
+      id: String(t.id),
       name: t.name,
       members: members
         .filter((m) => m.teamId === t.id)
@@ -511,9 +492,9 @@ export async function exportBundle(e: Event): Promise<Bundle> {
         .map((m) => m.email),
     })),
     projects: projects.map((p) => ({
-      id: p.id,
-      team: p.teamId,
-      track: p.trackId,
+      id: String(p.id),
+      team: p.teamId !== null ? String(p.teamId) : null,
+      track: p.trackId !== null ? String(p.trackId) : null,
       title: p.title,
       tagline: p.tagline,
       summary: p.tagline,
@@ -527,11 +508,15 @@ export async function exportBundle(e: Event): Promise<Bundle> {
       submitted_at: iso(p.submittedAt),
     })),
     scores: scores.map((s) => ({
-      judge: s.judgeId,
-      project: s.projectId,
+      judge: String(s.judgeId),
+      project: String(s.projectId),
       criteria: s.criteria,
       comment: s.comment,
     })),
-    pairwise: comparisons.map((c) => ({ judge: c.judgeId, winner: c.winnerId, loser: c.loserId })),
+    pairwise: comparisons.map((c) => ({
+      judge: String(c.judgeId),
+      winner: String(c.winnerId),
+      loser: String(c.loserId),
+    })),
   };
 }

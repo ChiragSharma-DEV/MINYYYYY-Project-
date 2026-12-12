@@ -77,16 +77,16 @@ import { formatDate, hueOf, pluralize, relativeTime } from "@/lib/format";
 
 interface TeamData {
   team: {
-    id: string;
+    id: number;
     name: string;
     description: string | null;
     lookingForMembers: boolean;
     createdAt: string;
     inviteUrl?: string;
   };
-  event: { id: string; slug: string; name: string; maxTeamSize: number; submissionsClose: string };
+  event: { id: number; slug: string; name: string; maxTeamSize: number; submissionsClose: string };
   members: {
-    id: string;
+    id: number;
     name: string;
     username: string | null;
     image: string | null;
@@ -94,7 +94,7 @@ interface TeamData {
     role: string;
     joinedAt: string;
   }[];
-  project: { id: string; title: string; status: string } | null;
+  project: { id: number; title: string; status: string } | null;
   viewer: { role: string | null; canManage: boolean; open: boolean };
 }
 
@@ -143,7 +143,7 @@ export default function TeamPage() {
   });
 
   const removeMember = useMutation({
-    mutationFn: (userId: string) =>
+    mutationFn: (userId: number) =>
       api.delete<{ ok: true; disbanded: boolean }>(`/api/teams/${id}/members/${userId}`),
     onSuccess: (res, userId) => {
       if (userId === me?.userId || res.disbanded) {

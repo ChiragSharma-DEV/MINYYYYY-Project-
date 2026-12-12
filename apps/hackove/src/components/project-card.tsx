@@ -29,7 +29,7 @@ import { voteCost } from "@/lib/voting";
 
 /** One row of GET /api/events/:slug/projects. */
 export interface GalleryProject {
-  id: string;
+  id: number;
   title: string;
   tagline: string | null;
   thumbnailUrl: string | null;
@@ -37,9 +37,9 @@ export interface GalleryProject {
   liveUrl: string | null;
   videoUrl: string | null;
   techTags: string[];
-  trackId: string | null;
+  trackId: number | null;
   trackName: string | null;
-  teamId: string | null;
+  teamId: number | null;
   teamName: string | null;
   submittedAt: string | null;
   comments: number;
@@ -47,7 +47,7 @@ export interface GalleryProject {
 
 /** GET /api/events/:slug/projects. */
 export interface GalleryResponse {
-  event: { id: string; slug: string; name: string };
+  event: { id: number; slug: string; name: string };
   count: number;
   projects: GalleryProject[];
 }
@@ -148,7 +148,7 @@ export function ProjectCard({
   selectable?: boolean;
   selected?: boolean;
   disabled?: boolean;
-  onToggle?: (id: string) => void;
+  onToggle?: (id: number) => void;
   target?: "_blank";
   className?: string;
 }) {
@@ -240,7 +240,7 @@ export function ProjectCard({
 /* ------------------------------------------------------------------ */
 
 export interface BallotProject {
-  id: string;
+  id: number;
   title: string;
   tagline: string | null;
   thumbnailUrl: string | null;
@@ -253,7 +253,7 @@ export interface BallotProject {
 /** GET /api/events/:slug/ballot. */
 export interface Ballot {
   event: {
-    id: string;
+    id: number;
     slug: string;
     name: string;
     votingOpen: string | null;
@@ -289,7 +289,7 @@ export function useCastVote(slug: string) {
   const qc = useQueryClient();
   const key = ballotKey(slug);
   return useMutation({
-    mutationFn: (v: { projectId: string; votes: number }) =>
+    mutationFn: (v: { projectId: number; votes: number }) =>
       api.post<{ ok: true; votes: number; spent: number; remaining: number }>(
         `/api/events/${slug}/votes`,
         v

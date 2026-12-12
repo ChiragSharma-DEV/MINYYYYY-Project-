@@ -22,12 +22,12 @@
  */
 
 export interface Comparison {
-  winnerId: string;
-  loserId: string;
+  winnerId: number;
+  loserId: number;
 }
 
 export interface BТScore {
-  projectId: string;
+  projectId: number;
   strength: number;
   /** Strength normalized to a 1–5 scale for display next to rubric scores. */
   scaled: number;
@@ -45,15 +45,15 @@ export function bradleyTerry(
   const prior = opts.prior ?? 0.5;
 
   // Collect the set of projects and pairwise counts.
-  const wins = new Map<string, number>();
-  const losses = new Map<string, number>();
+  const wins = new Map<number, number>();
+  const losses = new Map<number, number>();
   // n[i][j] = number of comparisons between i and j (symmetric).
-  const pairCount = new Map<string, Map<string, number>>();
-  const ids = new Set<string>();
+  const pairCount = new Map<number, Map<number, number>>();
+  const ids = new Set<number>();
 
-  const bump = (m: Map<string, number>, k: string, by = 1) => m.set(k, (m.get(k) ?? 0) + by);
-  const pair = (a: string, b: string) => {
-    const row = pairCount.get(a) ?? new Map<string, number>();
+  const bump = (m: Map<number, number>, k: number, by = 1) => m.set(k, (m.get(k) ?? 0) + by);
+  const pair = (a: number, b: number) => {
+    const row = pairCount.get(a) ?? new Map<number, number>();
     row.set(b, (row.get(b) ?? 0) + 1);
     pairCount.set(a, row);
   };
@@ -71,13 +71,13 @@ export function bradleyTerry(
   if (projects.length === 0) return [];
 
   // Initialize all strengths to 1.
-  const s = new Map<string, number>(projects.map((p) => [p, 1]));
+  const s = new Map<number, number>(projects.map((p) => [p, 1]));
   // Local accessor with a safe default — every id is in `s` by construction, so
   // this never actually falls back, but it keeps the code assertion-free.
-  const strengthOf = (p: string): number => s.get(p) ?? 1;
+  const strengthOf = (p: number): number => s.get(p) ?? 1;
 
   for (let iter = 0; iter < iterations; iter++) {
-    const next = new Map<string, number>();
+    const next = new Map<number, number>();
     for (const i of projects) {
       const wi = (wins.get(i) ?? 0) + prior; // + virtual wins
       let denom = prior / (strengthOf(i) + 1); // virtual games vs anchor of strength 1

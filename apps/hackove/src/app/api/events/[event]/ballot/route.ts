@@ -57,7 +57,7 @@ export const GET = handle<{ event: string }>(async (req, { event: ref }) => {
             .where(and(eq(team.eventId, e.id), eq(teamMember.userId, me.userId)))
         ).map((r) => r.teamId)
       )
-    : new Set<string>();
+    : new Set<number>();
   const allocation = new Map(mine.map((m) => [m.projectId, m.votes]));
 
   // Anti-abuse levers reflected in the ballot: a shortlist restricts which

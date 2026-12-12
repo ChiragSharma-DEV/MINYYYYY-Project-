@@ -93,22 +93,26 @@ export default function DashboardPage() {
           label="Events joined"
           value={isLoading ? "…" : (data?.participating.length ?? 0)}
           icon={Compass}
+          href="/events"
         />
         <StatCard
           label="Projects"
           value={isLoading ? "…" : (data?.projects.length ?? 0)}
           icon={FolderKanban}
+          href="/projects"
         />
         <StatCard
           label="Reviews to do"
           value={isLoading ? "…" : toReview}
           icon={Gavel}
+          href={data?.judging.length ? "/judging" : undefined}
           hint={data?.judging.length ? `across ${data.judging.length} event(s)` : undefined}
         />
         <StatCard
           label="Certificates"
           value={isLoading ? "…" : (data?.certificates.length ?? 0)}
           icon={Award}
+          href="/certificates"
         />
       </div>
 

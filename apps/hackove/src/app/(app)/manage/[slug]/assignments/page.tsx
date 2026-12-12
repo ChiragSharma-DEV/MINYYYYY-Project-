@@ -84,16 +84,16 @@ import { eventKey, useEvent } from "@/lib/queries";
 interface Coverage {
   projects: number;
   fullyCovered: number;
-  underCovered: string[];
+  underCovered: number[];
 }
 interface AssignmentRow {
-  id: string;
+  id: number;
   batch: number;
-  judgeId: string;
+  judgeId: number;
   judgeName: string;
-  projectId: string;
+  projectId: number;
   projectTitle: string;
-  trackId: string | null;
+  trackId: number | null;
   scored: boolean;
   scoredAt: string | null;
 }
@@ -113,9 +113,9 @@ interface Plan {
 }
 type Strategy = "balanced" | "batch";
 interface GalleryProject {
-  id: string;
+  id: number;
   title: string;
-  trackId: string | null;
+  trackId: number | null;
   trackName: string | null;
 }
 
@@ -439,12 +439,12 @@ function ProjectCoverage({
   slug: string;
   data: Assignments;
   gallery: GalleryProject[];
-  trackName: Map<string, string>;
+  trackName: Map<number, string>;
 }) {
   const target = data.reviewsPerProject;
   const by = new Map<
-    string,
-    { title: string; trackId: string | null; assigned: number; scored: number; judges: string[] }
+    number,
+    { title: string; trackId: number | null; assigned: number; scored: number; judges: string[] }
   >();
   for (const p of gallery)
     by.set(p.id, { title: p.title, trackId: p.trackId, assigned: 0, scored: 0, judges: [] });
@@ -532,7 +532,7 @@ function ProjectCoverage({
 }
 
 function ByJudge({ rows }: { rows: AssignmentRow[] }) {
-  const byJudge = new Map<string, { name: string; items: AssignmentRow[] }>();
+  const byJudge = new Map<number, { name: string; items: AssignmentRow[] }>();
   for (const r of rows) {
     const g = byJudge.get(r.judgeId) ?? { name: r.judgeName, items: [] };
     g.items.push(r);

@@ -2,7 +2,6 @@ import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db, prize } from "@/lib/db";
-import { id } from "@/lib/ids";
 import { audit } from "@/lib/server/audit";
 import { loadEvent, loadManagedEvent } from "@/lib/server/events";
 import { handle, readBody } from "@/lib/server/http";
@@ -17,7 +16,7 @@ type P = { event: string };
  *     community vote (`kind: "community"`). Winners are derived, never stored.
  */
 
-const list = (eventId: string) =>
+const list = (eventId: number) =>
   db
     .select()
     .from(prize)
@@ -34,7 +33,7 @@ const body = z.object({
     .array(
       z.object({
         kind: z.enum(["overall", "track", "community"]).default("overall"),
-        trackId: z.string().nullish(),
+        trackId: z.coerce.number().int().positive().nullish(),
         name: z.string().trim().min(1).max(80),
         description: z.string().trim().max(400).nullish(),
         amount: z.string().trim().max(40).nullish(),
@@ -53,7 +52,6 @@ export const PUT = handle<P>(async (req, { event: ref }) => {
     if (prizes.length) {
       await tx.insert(prize).values(
         prizes.map((p) => ({
-          id: id.prize(),
           eventId: e.id,
           kind: p.kind,
           trackId: p.kind === "track" ? (p.trackId ?? null) : null,

@@ -3,12 +3,13 @@ import { eq } from "drizzle-orm";
 import { comment, db, event } from "@/lib/db";
 import { audit } from "@/lib/server/audit";
 import { canManage } from "@/lib/server/events";
-import { forbidden, handle, notFound } from "@/lib/server/http";
+import { forbidden, handle, notFound, parseId } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/identity";
 
 /** DELETE /api/comments/:id — the author, or the event's organizers (moderation). */
-export const DELETE = handle<{ id: string }>(async (req, { id: commentId }) => {
+export const DELETE = handle<{ id: string }>(async (req, { id: rawId }) => {
   const me = await requireUser(req);
+  const commentId = parseId(rawId, "comment id");
   const [row] = await db
     .select({ comment, event })
     .from(comment)

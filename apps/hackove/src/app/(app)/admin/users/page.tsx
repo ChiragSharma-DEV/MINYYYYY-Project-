@@ -73,7 +73,7 @@ const ROLES = ["participant", "judge", "organizer", "admin"] as const;
 type Role = (typeof ROLES)[number];
 
 interface AdminUser {
-  id: string;
+  id: number;
   name: string;
   email: string;
   username: string | null;
@@ -109,7 +109,7 @@ export default function AdminUsersPage() {
   return <UsersTable selfId={viewer.userId} />;
 }
 
-function UsersTable({ selfId }: { selfId: string }) {
+function UsersTable({ selfId }: { selfId: number }) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
@@ -135,7 +135,7 @@ function UsersTable({ selfId }: { selfId: string }) {
   });
 
   const update = useMutation({
-    mutationFn: ({ id, ...body }: { id: string; role?: Role; banned?: boolean }) =>
+    mutationFn: ({ id, ...body }: { id: number; role?: Role; banned?: boolean }) =>
       api.patch(`/api/admin/users/${id}`, body),
     onSuccess: (_r, v) => {
       toast.success(

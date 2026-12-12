@@ -61,11 +61,11 @@ interface CompareResult {
   criteria: Record<string, number | null>;
   votes: number;
   pairwise: { strength: number; scaled: number; wins: number; losses: number } | null;
-  awards: { prizeId: string; name: string; amount: string | null }[];
+  awards: { prizeId: number; name: string; amount: string | null }[];
 }
 
 interface CompareProject {
-  id: string;
+  id: number;
   title: string;
   tagline: string | null;
   description: string | null;
@@ -84,7 +84,7 @@ interface CompareResponse {
   criteria: { key: string; label: string; weight: number }[];
   projects: CompareProject[];
   similarity: number[][];
-  headToHead: { winnerId: string; loserId: string }[];
+  headToHead: { winnerId: number; loserId: number }[];
 }
 
 const MAX = 4;
@@ -105,8 +105,8 @@ function Compare() {
   const pathname = usePathname();
   const ids = (search.get("ids") ?? "")
     .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean)
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0)
     .slice(0, MAX);
   const idsKey = ids.join(",");
 
@@ -122,10 +122,10 @@ function Compare() {
   });
 
   const current = data?.projects.map((p) => p.id) ?? ids;
-  const setIds = (next: string[]) =>
+  const setIds = (next: number[]) =>
     router.replace(`${pathname}?ids=${next.join(",")}`, { scroll: false });
-  const add = (id: string) => setIds([...current.filter((x) => x !== id), id].slice(0, MAX));
-  const remove = (id: string) => setIds(current.filter((x) => x !== id));
+  const add = (id: number) => setIds([...current.filter((x) => x !== id), id].slice(0, MAX));
+  const remove = (id: number) => setIds(current.filter((x) => x !== id));
 
   const picker = (
     <ProjectPicker
@@ -745,9 +745,9 @@ function ProjectPicker({
   onPick,
 }: {
   options: GalleryResponse["projects"];
-  exclude: string[];
+  exclude: number[];
   disabled: boolean;
-  onPick: (id: string) => void;
+  onPick: (id: number) => void;
 }) {
   const [open, setOpen] = useState(false);
   const available = options.filter((o) => !exclude.includes(o.id));
